@@ -1,0 +1,4 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const pg=await (await b.newContext({viewport:{width:320,height:800}})).newPage();
+await pg.goto('file:///home/claude/preview/index.html');await pg.waitForTimeout(500);
+console.log(JSON.stringify(await pg.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1&&r.width>0&&getComputedStyle(e).position!=='fixed'&&!e.closest('.rail,.tablewrap,.audit-grid,.dash-nav,.navdemo')}).map(e=>{const r=e.getBoundingClientRect();return e.tagName+'#'+e.id+'.'+(e.className&&e.className.baseVal===undefined?e.className:'')+' '+Math.round(r.left)+'-'+Math.round(r.right)+' | '+(e.parentElement.className||e.parentElement.tagName)}).slice(0,25)),null,1));await b.close()})();

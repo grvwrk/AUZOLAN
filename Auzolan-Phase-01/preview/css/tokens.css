@@ -1,0 +1,142 @@
+/* ==========================================================================
+   AUZOLAN VISUAL LAB — design tokens (Phase 01)
+   PROVISIONAL creative direction. Not official Auzolan branding.
+   Colours marked "extension" are proposed additions to the six documented colours.
+   ========================================================================== */
+
+/* ---------- Fonts ---------------------------------------------------------
+   BUNDLED (verified present + licence file shipped): Inter (OFL-1.1).
+   CANDIDATES NOT BUNDLED: Space Grotesk, JetBrains Mono, Instrument Serif,
+   Geist, IBM Plex Mono, IBM Plex Sans, Space Mono.
+   They were unavailable in the build environment (no network). The @font-face
+   rules below load them ONLY if you place files at the documented paths
+   (see preview/fonts/README.md). Otherwise the lab shows labelled fallbacks.
+   ------------------------------------------------------------------------ */
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url("../fonts/inter/Inter-Regular.otf") format("opentype")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url("../fonts/inter/Inter-Medium.otf") format("opentype")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url("../fonts/inter/Inter-SemiBold.otf") format("opentype")}
+@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url("../fonts/inter/Inter-Bold.otf") format("opentype")}
+@font-face{font-family:"Inter Display";font-weight:500;font-display:swap;src:url("../fonts/inter/InterDisplay-Medium.otf") format("opentype")}
+@font-face{font-family:"Inter Display";font-weight:600;font-display:swap;src:url("../fonts/inter/InterDisplay-SemiBold.otf") format("opentype")}
+@font-face{font-family:"Inter Display";font-weight:700;font-display:swap;src:url("../fonts/inter/InterDisplay-Bold.otf") format("opentype")}
+
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:local("Space Grotesk"),url("../fonts/space-grotesk/SpaceGrotesk-Variable.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:local("JetBrains Mono"),url("../fonts/jetbrains-mono/JetBrainsMono-Variable.ttf") format("truetype")}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-style:normal;font-display:swap;src:local("Instrument Serif"),url("../fonts/instrument-serif/InstrumentSerif-Regular.ttf") format("truetype")}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-style:italic;font-display:swap;src:local("Instrument Serif Italic"),url("../fonts/instrument-serif/InstrumentSerif-Italic.ttf") format("truetype")}
+@font-face{font-family:"Geist";font-weight:100 900;font-display:swap;src:local("Geist"),url("../fonts/geist/Geist-Variable.ttf") format("truetype")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:local("IBM Plex Mono"),url("../fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf") format("truetype")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:local("IBM Plex Mono Medium"),url("../fonts/ibm-plex-mono/IBMPlexMono-Medium.ttf") format("truetype")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:local("IBM Plex Sans"),url("../fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf") format("truetype")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:local("IBM Plex Sans Medium"),url("../fonts/ibm-plex-sans/IBMPlexSans-Medium.ttf") format("truetype")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:local("IBM Plex Sans SemiBold"),url("../fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf") format("truetype")}
+@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:local("Space Mono"),url("../fonts/space-mono/SpaceMono-Regular.ttf") format("truetype")}
+@font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:local("Space Mono Bold"),url("../fonts/space-mono/SpaceMono-Bold.ttf") format("truetype")}
+
+:root{
+  /* ---- Documented palette (provisional) ---- */
+  --c-carbon:#08090B;
+  --c-graphite:#16181C;
+  --c-lime:#C7FA75;
+  --c-blue:#5C9EFF;
+  --c-titanium:#92969C;
+  --c-porcelain:#F4F4F0;
+
+  /* ---- Neutral extensions (proposed) ---- */
+  --c-graphite-2:#1E2126;   /* raised surface on graphite */
+  --c-porcelain-2:#E8E8E2;  /* recessed surface on porcelain */
+  --c-ink:#0E1013;          /* primary text on porcelain */
+  --c-ink-2:#4A4E55;        /* secondary text on porcelain (replaces titanium, which fails on porcelain) */
+  --c-ink-3:#5B5F66;        /* tertiary / control edge on porcelain */
+  --c-rule:#2A2E35;         /* decorative hairline on dark (not a required-contrast edge) */
+  --c-rule-2:#3A3F47;       /* stronger decorative hairline on dark */
+  --c-edge:#6B7077;         /* control boundary on dark: >=3:1 on carbon/graphite */
+
+  /* ---- Semantic state colours (dark surfaces). Extensions marked (ext) ---- */
+  --st-queued:var(--c-titanium);
+  --st-processing:var(--c-blue);
+  --st-completed:var(--c-lime);
+  --st-recovery:#6FE3D2;        /* (ext) */
+  --st-warning:#F2B84B;         /* (ext) */
+  --st-failure:#FF6B5E;         /* (ext) */
+  --st-disconnected:#7D828A;    /* (ext) */
+
+  /* ---- Surfaces & text roles (default = dark) ---- */
+  --bg:var(--c-carbon);
+  --bg-raised:var(--c-graphite);
+  --bg-raised-2:var(--c-graphite-2);
+  --fg:var(--c-porcelain);
+  --fg-2:var(--c-titanium);
+  --rule:var(--c-rule);
+  --rule-2:var(--c-rule-2);
+  --edge:var(--c-edge);
+  --accent:var(--c-lime);          /* operational signal only */
+  --accent-fg:var(--c-carbon);     /* text on accent */
+  --link:var(--c-blue);
+  --focus:var(--c-lime);
+
+  /* ---- Typography stacks ---- */
+  --stack-sans:Inter,system-ui,"Segoe UI",Roboto,sans-serif;
+  --stack-display-sans:"Inter Display",Inter,system-ui,"Segoe UI",sans-serif;
+  --stack-mono-fallback:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono","DejaVu Sans Mono","Liberation Mono",monospace;
+  --stack-serif-fallback:"Iowan Old Style","Palatino Linotype",Georgia,"DejaVu Serif",serif;
+
+  --f-display:var(--stack-display-sans);
+  --f-body:var(--stack-sans);
+  --f-mono:var(--stack-mono-fallback);
+
+  /* Fluid scale (mobile floor -> desktop ceiling) */
+  --t-display:clamp(2.5rem,1.2rem + 6vw,7.5rem);
+  --t-h1:clamp(2rem,1.3rem + 3.2vw,4.5rem);
+  --t-h2:clamp(1.5rem,1.1rem + 1.8vw,2.75rem);
+  --t-h3:clamp(1.15rem,1rem + .6vw,1.5rem);
+  --t-body:1rem;
+  --t-small:.875rem;
+  --t-label:.75rem;
+
+  /* ---- Spacing (4px base) ---- */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px;--s-10:128px;
+
+  /* ---- Radius: mostly square ---- */
+  --r-0:0;--r-1:2px;--r-2:4px;
+
+  /* ---- Motion tokens ---- */
+  --dur-instant:90ms;--dur-quick:160ms;--dur-std:280ms;--dur-narr:800ms;
+  --ease-std:cubic-bezier(.2,.7,.2,1);
+  --ease-emph:cubic-bezier(.65,0,.2,1);
+}
+
+/* Light (Porcelain) surface: re-map roles so text/colour pairs stay AA */
+.surface-light{
+  --bg:var(--c-porcelain);
+  --bg-raised:var(--c-porcelain-2);
+  --bg-raised-2:#DCDCD4;
+  --fg:var(--c-ink);
+  --fg-2:var(--c-ink-2);
+  --rule:#C9C9C1;
+  --rule-2:#A9A9A1;
+  --edge:var(--c-ink-3);
+  --accent:#3F6B00;               /* lime would fail on porcelain; this is the AA-safe "ink lime" */
+  --accent-fg:var(--c-porcelain);
+  --link:#2458C4;
+  --focus:var(--c-ink);
+  --st-queued:#5B5F66;
+  --st-processing:#2458C4;
+  --st-completed:#3F6B00;
+  --st-recovery:#00695F;
+  --st-warning:#7A4F00;
+  --st-failure:#B3261E;
+  --st-disconnected:#5B5F66;
+  background:var(--bg);color:var(--fg);
+}
+.surface-dark{background:var(--bg);color:var(--fg)}
+
+/* Direction type systems (candidates; fallbacks are disclosed in the UI) */
+.dirA{--f-display:"Space Grotesk","Inter Display",Inter,system-ui,sans-serif;--f-body:Inter,system-ui,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",var(--stack-mono-fallback)}
+.dirB{--f-display:"Instrument Serif",var(--stack-serif-fallback);--f-body:"Geist",Inter,system-ui,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",var(--stack-mono-fallback)}
+.dirC{--f-display:"Space Grotesk","Inter Display",Inter,system-ui,sans-serif;--f-body:"IBM Plex Sans",Inter,system-ui,"Segoe UI",sans-serif;--f-mono:"Space Mono",var(--stack-mono-fallback)}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--dur-instant:1ms;--dur-quick:1ms;--dur-std:1ms;--dur-narr:1ms}
+}
+html[data-motion="paused"]{--dur-instant:1ms;--dur-quick:1ms;--dur-std:1ms;--dur-narr:1ms}

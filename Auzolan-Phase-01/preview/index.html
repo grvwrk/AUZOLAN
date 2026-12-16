@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auzolan Visual Lab — Phase 01</title>
+<meta name="description" content="Art direction laboratory for a provisional Auzolan frontend proposal identity. Not the Auzolan system.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/studies.css">
+</head>
+<body class="surface-dark">
+<a class="skip" href="#main">Skip to the laboratory</a>
+<div id="live" class="sr" aria-live="polite" role="status"></div>
+
+<!-- colour-vision simulation filters (used by the Colour section) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="f-protan"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-deutan"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-tritan"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-mono"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
+</svg>
+
+<header class="labbar">
+  <a class="brand" href="#brief" aria-label="Auzolan visual lab, top"><span id="barMark" style="display:inline-flex"></span><span>Auzolan <small>Visual Lab · Phase 01</small></span></a>
+  <span class="sp"></span>
+  <button class="chip-btn" id="motionBtn" type="button" aria-pressed="false" title="Pauses animation loops, transitions and auto-updating specimens">Pause motion</button>
+  <button class="chip-btn" id="palBtn" type="button" aria-haspopup="dialog">Jump <span class="kbd" id="palKbd">Ctrl K</span></button>
+</header>
+
+<div class="shell">
+<nav class="rail" aria-label="Laboratory sections" id="rail"></nav>
+
+<main id="main">
+
+<!-- ===================== 00 BRIEF ===================== -->
+<section class="lab-sec hero-lab" id="brief" aria-labelledby="h-brief">
+<div class="in">
+  <p class="lbl" style="margin-bottom:var(--s-5)">Art direction laboratory · provisional identity · not the Auzolan system</p>
+  <h1 id="h-brief">Collective <em>intelligence,</em> engineered.</h1>
+  <div class="meta">
+    <p class="lede" style="color:var(--fg-2);max-width:52ch;font-size:1.0625rem">Three art directions, one signature visualization, a type and colour system with its contrast audit, a component lab, two product studies and a motion lab. Everything here is a <b style="color:var(--fg)">study to react to</b>. No direction is chosen; the identity stays provisional until you decide.</p>
+    <dl class="kv">
+      <dt>This is</dt><dd>A standalone, self-contained preview. No build step, no dependencies.</dd>
+      <dt>This is not</dt><dd>The website, the simulation engine, or Auzolan's backend.</dd>
+      <dt>Data</dt><dd>Every number in a specimen is <span class="pv pv-sim">Illustrative</span> unless it is a documented palette value or a computed contrast ratio.</dd>
+      <dt>Source</dt><dd>Auzolan.pdf for facts about the system; the Phase 00 documents for scope.</dd>
+    </dl>
+    <div>
+      <p class="lbl" style="margin-bottom:8px">Provenance legend</p>
+      <ul style="display:grid;gap:8px;font-size:var(--t-small)">
+        <li><span class="pv pv-conf">Confirmed</span> <span class="dim">— stated in the PDF</span></li>
+        <li><span class="pv pv-prop">Proposed</span> <span class="dim">— my frontend proposal</span></li>
+        <li><span class="pv pv-opt">Optional</span> <span class="dim">— enhancement</span></li>
+        <li><span class="pv pv-sim">Simulated</span> <span class="dim">— illustrative data/behaviour</span></li>
+        <li><span class="pv pv-fut">Future</span> <span class="dim">— needs backend contract</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:var(--s-8)">
+    <h2 class="lbl" style="margin-bottom:10px">Font status in this browser (measured, not assumed)</h2>
+    <div class="tablewrap"><table class="fontstat" id="fontstat"><thead><tr><th>Candidate</th><th>Role</th><th>Result here</th><th>Rendering instead</th></tr></thead><tbody></tbody></table></div>
+    <div class="note" style="margin-top:var(--s-4)"><b>Only Inter is bundled.</b> The other candidates could not be obtained in the build environment (no network) and their licences could not be verified. Where a real font is missing the lab renders a labelled fallback and does <b>not</b> pretend otherwise. See <code>preview/fonts/README.md</code> to add the real files. Typographic judgement on directions B and C in particular needs the real fonts.</div>
+  </div>
+</div>
+</section>
+
+<!-- ===================== 01 CHAPTERS ===================== -->
+<section class="lab-sec" id="chapters" aria-labelledby="h-ch">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">01</span>
+    <h2 id="h-ch">Sixteen sections, five chapters</h2>
+    <p class="lede">All sixteen documented sections are kept. They are grouped into five chapters so the experience reads as an exhibition rather than a scroll of landing sections. Hover or focus a chapter to link it with the hero navigation studies.</p>
+  </header>
+  <div class="plan" id="plan"></div>
+
+  <div class="scope">
+    <div class="tools" style="margin:0">
+      <h3 class="lbl" style="margin-right:12px">Scope priority (proposed)</h3>
+      <div class="seg" role="group" aria-label="Filter by priority" id="prioSeg">
+        <button type="button" aria-pressed="true" data-p="all">All</button>
+        <button type="button" aria-pressed="false" data-p="P0">P0</button>
+        <button type="button" aria-pressed="false" data-p="P1">P1</button>
+        <button type="button" aria-pressed="false" data-p="P2">P2</button>
+        <button type="button" aria-pressed="false" data-p="P3">P3</button>
+      </div>
+    </div>
+    <ul class="scope-list" id="scopeList"></ul>
+    <p class="dim" style="font-size:var(--t-small)">No scope is removed by prioritisation. P-levels only decide build order and where polish goes first.</p>
+  </div>
+</div>
+</section>
+
+<!-- ===================== 02 DIRECTIONS ===================== -->
+<section class="lab-sec" id="directions" aria-labelledby="h-dir">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">02</span>
+    <h2 id="h-dir">Three directions, three compositions</h2>
+    <p class="lede">Each hero is a different layout skeleton, not a recolour. The viewport toggle uses the same markup and container queries, so the mobile composition is the real responsive layout, not a separate mock. Hero navigation links cross-link to the chapter plan.</p>
+  </header>
+
+  <!-- A -->
+  <article class="board" id="boardA" aria-labelledby="bA">
+    <header>
+      <div><h3 id="bA">Direction A — Precision Engineering</h3><p>Carbon and graphite, fine technical grid, orthogonal "bus" topology, lime reserved for the operational signal.</p><p class="fbnote lbl" data-fonts="A"></p></div>
+      <div class="seg" role="group" aria-label="Direction A viewport"><button type="button" aria-pressed="true" data-vp="desktop">Desktop</button><button type="button" aria-pressed="false" data-vp="mobile">Mobile 390</button></div>
+    </header>
+    <div class="stage"><div class="vp" data-vp="desktop">
+      <div class="hA dirA surface-dark">
+        <div class="hA-bar"><span class="hwm" data-wm="mono"></span><nav aria-label="Chapters (study)"><a href="#chapters" data-ch="0">Vision</a><a href="#chapters" data-ch="1">Contribution</a><a href="#chapters" data-ch="2">Experience</a><a href="#chapters" data-ch="3">Engineering</a><a href="#chapters" data-ch="4">Collaboration</a></nav><span class="lbl">Study A / 3</span></div>
+        <div class="hA-main">
+          <div class="hA-copy">
+            <p class="lbl" style="color:var(--c-titanium)"><span class="pv pv-prop" style="color:var(--c-porcelain)">Proposal</span>&nbsp; Frontend contribution · interface layer · not the system</p>
+            <h3 class="hA-h">Collective intelligence, engineered.</h3>
+            <p class="hA-sub">The worker page, the coordinator dashboard and the swarm explorer: the screens that make a room of browsers legible, recoverable and measurable.</p>
+            <div class="btn-row"><a class="btn btn-p" href="#swarm">Watch the swarm form <span class="ar" aria-hidden="true">→</span></a><a class="btn btn-s" href="#dashboard">Open the dashboard study</a></div>
+          </div>
+          <figure class="hA-art"><canvas aria-label="Conceptual bus topology: a coordinator with workers on orthogonal branches, pulses travelling, one worker disconnected and its chunk rerouted." role="img"></canvas><figcaption>Fig. A.1 · conceptual topology · seeded</figcaption></figure>
+        </div>
+        <ol class="hA-rail" aria-label="Auzolan flow">
+          <li><span>01</span><b>Join</b><span>QR → page</span></li>
+          <li><span>02</span><b>Register</b><span>capabilities</span></li>
+          <li><span>03</span><b>Download</b><span>LAN model host</span></li>
+          <li><span>04</span><b>Assign</b><span>chunk · WebSocket</span></li>
+          <li><span>05</span><b>Infer</b><span>local, in-browser</span></li>
+          <li><span>06</span><b>Recover</b><span>timeout → requeue</span></li>
+          <li><span>07</span><b>Measure</b><span>live dashboard</span></li>
+        </ol>
+        <div class="hA-rail-cap"><span>Flow per Auzolan.pdf p.2</span><span class="pv pv-conf" style="color:var(--c-titanium)">Confirmed</span></div>
+      </div>
+    </div></div>
+    <footer><div><b>Intent</b>Credibility through instrumentation. The hero is itself a diagram.</div><div><b>Strength</b>Closest to premium developer infrastructure; the rail turns the PDF's seven steps into a meaningful motif.</div><div><b>Risk</b>Can read as a familiar "dark infra" look. Needs the real Space Grotesk and a stronger grid idea to differentiate.</div></footer>
+  </article>
+
+  <!-- B -->
+  <article class="board" id="boardB" aria-labelledby="bB">
+    <header>
+      <div><h3 id="bB">Direction B — Editorial Intelligence</h3><p>Porcelain broadsheet meets a carbon plate. Large serif display, mono metadata, restrained computational artwork.</p><p class="fbnote lbl" data-fonts="B"></p></div>
+      <div class="seg" role="group" aria-label="Direction B viewport"><button type="button" aria-pressed="true" data-vp="desktop">Desktop</button><button type="button" aria-pressed="false" data-vp="mobile">Mobile 390</button></div>
+    </header>
+    <div class="stage"><div class="vp" data-vp="desktop">
+      <div class="hB dirB">
+        <div class="hB-left surface-light">
+          <div class="hB-mast"><span class="hwm" data-wm="mono"></span><span>Frontend proposal · Vol. 01<br>The interface layer</span></div>
+          <h3 class="hB-h">Collective <em>intelligence,</em> engineered.</h3>
+          <div class="hB-cols">
+            <p>Auzolan turns the laptops and phones already in a room into a temporary, measurable inference cluster. This proposal is about the part people touch: the screens that let a room join, a coordinator be trusted, and an audience watch a failed device heal.</p>
+            <div class="side"><b>Source</b> Auzolan.pdf<br><b>Status</b> Identity provisional<br><b>Scope</b> Not the system</div>
+          </div>
+          <div class="hB-cta"><a class="btn btn-p" href="#swarm">Watch the swarm form <span class="ar" aria-hidden="true">→</span></a><a class="tlink" href="#chapters">Read the five chapters</a></div>
+          <nav class="hB-toc" aria-label="Chapters (study)"><a href="#chapters" data-ch="0"><b>01</b>The Vision</a><a href="#chapters" data-ch="1"><b>02</b>The Contribution</a><a href="#chapters" data-ch="2"><b>03</b>The Experience</a><a href="#chapters" data-ch="3"><b>04</b>The Engineering</a><a href="#chapters" data-ch="4"><b>05</b>The Collaboration</a></nav>
+        </div>
+        <figure class="hB-right surface-dark"><canvas role="img" aria-label="Conceptual constellation of devices with one highlighted route from coordinator to a worker."></canvas><figcaption><span>Fig. 1 — Worker graph, seeded layout</span><span>Conceptual</span></figcaption></figure>
+      </div>
+    </div></div>
+    <footer><div><b>Intent</b>Make a technical proposal feel authored. Art is sparse; type carries the page.</div><div><b>Strength</b>Most distinctive and least "AI infra". The carbon plate keeps the product credible.</div><div><b>Risk</b>Depends on Instrument Serif. The fallback serif here is much wider; judge proportion with the real font.</div></footer>
+  </article>
+
+  <!-- C -->
+  <article class="board" id="boardC" aria-labelledby="bC">
+    <header>
+      <div><h3 id="bC">Direction C — Computational Brutalism</h3><p>Monochrome, visible structure, terminal metadata, a dot-matrix chunk map. Raw but legible.</p><p class="fbnote lbl" data-fonts="C"></p></div>
+      <div class="seg" role="group" aria-label="Direction C viewport"><button type="button" aria-pressed="true" data-vp="desktop">Desktop</button><button type="button" aria-pressed="false" data-vp="mobile">Mobile 390</button></div>
+    </header>
+    <div class="stage"><div class="vp" data-vp="desktop">
+      <div class="hC dirC surface-dark">
+        <div class="hC-top">
+          <pre><span class="k">$</span> auzolan --proposal frontend
+<span class="k">role  </span> web developer · invited contributor
+<span class="k">scope </span> interface layer only — not the system
+<span class="k">style </span> identity PROVISIONAL
+<span class="k">src   </span> Auzolan.pdf</pre>
+          <pre><span class="live"></span>CONCEPTUAL VISUAL · SEEDED
+<span class="k">chunk map</span>
+■ accepted  □ queued  ✕ retry  <span style="display:inline-block;width:8px;height:8px;background:var(--c-lime)"></span> reassigned</pre>
+        </div>
+        <div class="hC-mid">
+          <h3 class="hC-h"><span>Collective</span><span>Intelligence,</span><span class="o">Engineered.</span></h3>
+          <figure class="hC-art"><canvas role="img" aria-label="Dot-matrix chunk map: a wave of accepted chunks sweeps across queued ones; a few fail and are retried."></canvas><figcaption>Fig. C.1 · chunk map</figcaption></figure>
+        </div>
+        <div class="hC-cta"><a href="#swarm">[01] Watch the swarm form <span>→</span></a><a href="#dashboard">[02] Open the dashboard study <span>→</span></a></div>
+        <div class="hC-word" data-wm="heavy" data-wmw="full"></div>
+      </div>
+    </div></div>
+    <footer><div><b>Intent</b>Structure as decoration. The grid, the chunk map and the terminal block are the identity.</div><div><b>Strength</b>Bold and memorable; the monochrome frame makes any single signal colour meaningful.</div><div><b>Risk</b>Highest risk of feeling aggressive or inaccessible to non-technical reviewers; outline type must stay a minority of the text.</div></footer>
+  </article>
+</div>
+</section>
+
+<!-- ===================== 03 WORDMARKS ===================== -->
+<section class="lab-sec" id="wordmarks" aria-labelledby="h-wm">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">03</span>
+    <h2 id="h-wm">Six wordmark explorations</h2>
+    <p class="lede">Drawn from stroke geometry and a chunk bitmap, so they do not depend on any font. Use the controls to test dark and light grounds and small sizes. Name context: “auzolan” is a Basque word associated with voluntary communal work. That is not stated in the PDF; verify with the team before using it in copy.</p>
+  </header>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Ground"><button type="button" aria-pressed="true" data-g="both">Both</button><button type="button" aria-pressed="false" data-g="dark">Dark</button><button type="button" aria-pressed="false" data-g="light">Light</button></div>
+    <label class="rng">Small-size test <input type="range" id="wmSize" min="16" max="160" value="96" aria-label="Wordmark width in pixels"><output id="wmOut" class="tnum">96px</output></label>
+  </div>
+  <div class="wm-grid" id="wmGrid"></div>
+</div>
+</section>
+
+<!-- ===================== 04 LIVING SWARM ===================== -->
+<section class="lab-sec" id="swarm" aria-labelledby="h-sw">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">04</span>
+    <h2 id="h-sw">The Living Swarm</h2>
+    <p class="lede">A seven-state visual narrative: scattered nodes, connections, coordinator–worker structure, moving chunks, a disconnection, reassignment, completion. Step through it. This is a conceptual visualization, not the production simulation engine; its ledger is illustrative.</p>
+  </header>
+  <div class="swarm">
+    <div class="swarm-cv" id="swarmCv">
+      <canvas id="swarmCanvas" role="img" aria-label="Living Swarm visualization"></canvas>
+      <div class="tag"><span class="pv pv-sim">Conceptual visualization</span></div>
+    </div>
+    <div class="swarm-side">
+      <ol class="steps" id="steps"></ol>
+      <div class="swarm-cap" id="swarmCap" aria-live="polite"></div>
+      <div class="ledger" id="ledger"></div>
+      <div class="swarm-ctl">
+        <button class="btn btn-s" id="swPrev" type="button">← Prev</button>
+        <button class="btn btn-p" id="swPlay" type="button" aria-pressed="false">Auto-play</button>
+        <button class="btn btn-s" id="swNext" type="button">Next →</button>
+        <button class="btn btn-s" id="swReset" type="button">Restart</button>
+      </div>
+    </div>
+  </div>
+  <details class="alt"><summary>Text alternative of the seven states</summary><ol id="swarmAlt" style="font-size:var(--t-small);display:grid;gap:6px;margin-top:8px;color:var(--fg-2)"></ol></details>
+  <p class="dim" style="margin-top:var(--s-4);font-size:var(--t-small)">Keyboard: focus the canvas or step list, then ← / → to move between states, Space to toggle auto-play. When motion is paused (or your OS requests reduced motion) each state renders as a still frame.</p>
+</div>
+</section>
+
+<!-- ===================== 05 TYPE ===================== -->
+<section class="lab-sec" id="type" aria-labelledby="h-ty">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">05</span>
+    <h2 id="h-ty">Typography candidates</h2>
+    <p class="lede">Three combinations from the brief. Switching the tab re-applies the candidate stack; any font that did not load is flagged on the board and the fallback in use is named.</p>
+  </header>
+  <div class="typo">
+    <div class="tools" style="margin:0">
+      <div class="seg" role="tablist" aria-label="Type combination" id="typeTabs">
+        <button role="tab" aria-selected="true" data-k="A" type="button">A · Space Grotesk / Inter / JetBrains Mono</button>
+        <button role="tab" aria-selected="false" data-k="B" type="button">B · Instrument Serif / Geist / IBM Plex Mono</button>
+        <button role="tab" aria-selected="false" data-k="C" type="button">C · Space Grotesk / IBM Plex Sans / Space Mono</button>
+      </div>
+    </div>
+    <p id="typeStat" class="note"></p>
+    <div class="typo-board dirA" id="typoBoard">
+      <div class="tb-row"><span class="lbl">Display heading</span><div class="t-display">Collective intelligence, engineered.</div></div>
+      <div class="tb-row"><span class="lbl">Editorial heading</span><div class="t-edit">How a room becomes a cluster</div></div>
+      <div class="tb-row"><span class="lbl">Body paragraph</span><p class="t-body">A participant scans a QR code and opens a page. Their browser downloads a small quantized model from the coordinator over the local network and begins classifying assigned items. If the device disappears, the coordinator notices the silence and hands its unfinished chunk to someone else. The interface exists so that sequence is legible to everyone in the room.</p></div>
+      <div class="tb-row"><span class="lbl">Technical labels</span><div style="display:grid;gap:10px"><span class="t-label">Chunk 014 · attempt a2 · W03 · processing</span><span class="t-label" style="color:var(--fg-2)">Source: simulation · seed 7 · illustrative</span></div></div>
+      <div class="tb-row"><span class="lbl">Tabular metrics</span><div><div class="tools" style="margin-bottom:12px"><label class="sw-row"><button class="switch" role="switch" aria-checked="true" id="tnumSw" type="button"></button><span class="lbl">tabular-nums</span></label></div><div class="numgrid mono" id="numgrid"><div class="tnumf">1111.1
+ 888.8
+  17.1
+  41.6</div><div class="tnumf">0.000
+8.888
+1.111
+9.999</div></div></div></div>
+      <div class="tb-row"><span class="lbl">Code / event metadata</span><div><pre class="t-code" tabindex="0" aria-label="Illustrative event log excerpt">seq   t      event               detail
+0041  00:16  worker.disconnect   W07 (silent)
+0046  00:21  attempt.timeout     chunk=c014 attempt=a1 worker=W07
+0047  00:21  chunk.requeue       chunk=c014 next_attempt=a2
+0048  00:22  attempt.assign      chunk=c014 attempt=a2 worker=W03
+0052  00:27  result.discarded    chunk=c014 attempt=a1 (superseded)</pre><p class="dim" style="font-size:.75rem;margin-top:8px">Illustrative event vocabulary. Proposed internal names, <b>not</b> an Auzolan API.</p></div></div>
+      <div class="tb-row"><span class="lbl">Mobile type scale (360px)</span><div class="phone-scale" id="mscale"></div></div>
+    </div>
+    <div class="tablewrap"><table class="fontstat" id="typeTable"><thead><tr><th>Family</th><th>Role in combination</th><th>Loaded here?</th><th>Licence</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+</section>
+
+<!-- ===================== 06 COLOUR ===================== -->
+<section class="lab-sec" id="colour" aria-labelledby="h-co">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">06</span>
+    <h2 id="h-co">Colour, state and the contrast audit</h2>
+    <p class="lede">Six documented colours (provisional) plus proposed extensions. Lime is an operational signal, not a theme colour. Ratios below are computed live in your browser with the WCAG 2.x formula.</p>
+  </header>
+
+  <p class="lbl" style="margin-bottom:8px">Proposed usage proportion on a typical screen</p>
+  <div class="proportion" role="img" aria-label="Usage proportion: carbon 52, graphite 20, porcelain 14, titanium 8, blue 4, lime 2 percent">
+    <div style="flex:52;background:var(--c-carbon);color:var(--c-titanium)">Carbon 52%</div>
+    <div style="flex:20;background:var(--c-graphite);color:var(--c-titanium)">Graphite 20%</div>
+    <div style="flex:14;background:var(--c-porcelain);color:var(--c-ink)">Porcelain 14%</div>
+    <div style="flex:8;background:var(--c-titanium);color:var(--c-carbon)">Ti 8%</div>
+    <div style="flex:4;background:var(--c-blue);color:var(--c-carbon)">Bl</div>
+    <div style="flex:2;background:var(--c-lime);color:var(--c-carbon)"></div>
+  </div>
+  <div class="swatches" id="swatches"></div>
+
+  <h3 class="lbl" style="margin-bottom:10px">Semantic states · shape + label + colour</h3>
+  <div class="tools"><span class="lbl">Colour-vision check</span>
+    <div class="seg" role="group" aria-label="Colour vision simulation" id="cbSeg"><button type="button" aria-pressed="true" data-f="none">Normal</button><button type="button" aria-pressed="false" data-f="protan">Protan</button><button type="button" aria-pressed="false" data-f="deutan">Deutan</button><button type="button" aria-pressed="false" data-f="tritan">Tritan</button><button type="button" aria-pressed="false" data-f="mono">Mono</button></div></div>
+  <div class="cb-wrap"><div class="state-matrix" id="stateMatrix"></div></div>
+  <p class="dim" style="font-size:var(--t-small);margin-top:10px">Approximate simulation through SVG colour matrices. It supports the design rule (state is never colour alone); it is not a clinical test.</p>
+
+  <div class="lime-rules" style="margin:var(--s-8) 0">
+    <div><h3 class="lbl" style="margin-bottom:10px">Lime is allowed for</h3><ul>
+      <li><span class="st-completed" aria-hidden="true">■</span><span>The primary action on a dark surface (one per view).</span></li>
+      <li><span class="st-completed" aria-hidden="true">■</span><span>Completed / healthy operational state, always with a glyph.</span></li>
+      <li><span class="st-completed" aria-hidden="true">■</span><span>Focus ring and current-location marker on dark.</span></li>
+      <li><span class="st-completed" aria-hidden="true">■</span><span>A single reassigned-chunk or live marker in artwork.</span></li></ul></div>
+    <div><h3 class="lbl" style="margin-bottom:10px">Lime is not allowed for</h3><ul>
+      <li><span class="st-failure" aria-hidden="true">✕</span><span>Headlines, decorative gradients or glows, hover tints.</span></li>
+      <li><span class="st-failure" aria-hidden="true">✕</span><span>Body text, or any text on Porcelain (fails contrast; use ink-lime <code>#3F6B00</code>).</span></li>
+      <li><span class="st-failure" aria-hidden="true">✕</span><span>More than ~2% of a screen, or two competing lime elements.</span></li>
+      <li><span class="st-failure" aria-hidden="true">✕</span><span>Meaning "success" in contexts that are not operational states.</span></li></ul></div>
+  </div>
+
+  <h3 class="lbl" style="margin-bottom:10px">Contrast audit · live</h3>
+  <div class="tools"><span class="lbl">Background</span>
+    <div class="seg" role="group" aria-label="Audit background" id="bgSeg"><button type="button" aria-pressed="true" data-bg="#08090B">Carbon</button><button type="button" aria-pressed="false" data-bg="#16181C">Graphite</button><button type="button" aria-pressed="false" data-bg="#1E2126">Graphite 2</button><button type="button" aria-pressed="false" data-bg="#F4F4F0">Porcelain</button><button type="button" aria-pressed="false" data-bg="#E8E8E2">Porcelain 2</button></div></div>
+  <div class="tablewrap" style="max-height:520px;overflow:auto;border:1px solid var(--rule-2)"><table class="audit" id="auditTbl"><thead><tr><th>Foreground token</th><th>Hex</th><th>Sample</th><th>Ratio</th><th>AA text 4.5</th><th>AA large / UI 3.0</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+  <p class="dim" style="font-size:var(--t-small);margin-top:10px">The full pair table (including button and focus pairs) is written to <code>docs/design/CONTRAST_AUDIT.md</code> by <code>tools/contrast_audit.py</code>. Both are computed from the same formula and values.</p>
+</div>
+</section>
+
+<!-- ===================== 07 COMPONENTS ===================== -->
+<section class="lab-sec" id="components" aria-labelledby="h-cm">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">07</span>
+    <h2 id="h-cm">Component laboratory</h2>
+    <p class="lede">Original specimens, no component-library defaults: square geometry, hairlines, mono metadata. Forced-state rows show hover, focus-visible, active, disabled, loading and error side by side; the live controls beside them behave for real.</p>
+  </header>
+
+  <div class="spec-grid">
+    <div class="spec s8"><h3>Buttons · states <span class="pv pv-prop">Proposed</span></h3>
+      <div class="stategrid" id="btnStates"></div>
+      <div class="btn-row" style="margin-top:var(--s-5)">
+        <button class="btn btn-p" id="loadBtn" type="button">Request coordinator link</button>
+        <span class="dim" style="font-size:var(--t-small)">Live: click for loading → error → retry (illustrative, no network).</span>
+      </div>
+      <div id="loadMsg" aria-live="polite"></div>
+    </div>
+    <div class="spec s4 light"><h3>Buttons · light surface <span class="pv pv-prop">Proposed</span></h3>
+      <div class="btn-row" style="flex-direction:column;align-items:stretch;gap:12px">
+        <button class="btn btn-p" type="button" data-copy="auzolan">Primary action <span class="ar" aria-hidden="true">→</span></button>
+        <button class="btn btn-s" type="button">Secondary action</button>
+        <p>Text link: <a class="tlink" href="#colour">contrast audit</a> · <a class="tlink" href="https://github.com/" rel="noopener noreferrer" target="_blank">external <span aria-hidden="true">↗</span><span class="sr"> (opens new tab)</span></a></p>
+      </div>
+      <p style="font-size:var(--t-small);color:var(--c-ink-2);margin-top:12px">On Porcelain the primary switches to ink-lime <code>#3F6B00</code>. Lime itself fails here.</p>
+    </div>
+
+    <div class="spec s6"><h3>Navigation · sliding indicator <span class="pv pv-prop">Proposed</span></h3>
+      <nav aria-label="Navigation specimen"><div class="navdemo" id="navDemo"><a href="#components" aria-current="page">Overview</a><a href="#components">Workers</a><a href="#components">Jobs</a><a href="#components">Benchmarks</a><a href="#components">Log</a><span class="ind" aria-hidden="true"></span></div></nav>
+      <p class="dim" style="font-size:var(--t-small);margin-top:12px">Feedback shows location with a 2px bar; colour is never the only cue (text weight also changes).</p>
+    </div>
+    <div class="spec s6"><h3>Tabs · roving tabindex <span class="pv pv-prop">Proposed</span></h3>
+      <div class="tabs" id="tabsDemo"><div class="tl" role="tablist" aria-label="Tabs specimen"><button role="tab" id="tb1" aria-controls="tp1" aria-selected="true" tabindex="0">Chunk</button><button role="tab" id="tb2" aria-controls="tp2" aria-selected="false" tabindex="-1">Attempt</button><button role="tab" id="tb3" aria-controls="tp3" aria-selected="false" tabindex="-1">Result</button><span class="ind" aria-hidden="true"></span></div>
+        <div role="tabpanel" id="tp1" aria-labelledby="tb1" class="tabpanel">A chunk is a small subset of a job. Its ID is stable for the life of the job.</div>
+        <div role="tabpanel" id="tp2" aria-labelledby="tb2" class="tabpanel" hidden>An attempt is one assignment of a chunk to a worker. Reassignment creates a new attempt ID.</div>
+        <div role="tabpanel" id="tp3" aria-labelledby="tb3" class="tabpanel" hidden>A result is accepted at most once per chunk; late results from superseded attempts are discarded.</div></div>
+      <p class="dim" style="font-size:var(--t-small)">← / → / Home / End move between tabs.</p>
+    </div>
+
+    <div class="spec s4"><h3>Tooltips <span class="pv pv-prop">Proposed</span></h3>
+      <div class="tt-targets"><span class="tip-host"><button class="btn btn-s" type="button" aria-describedby="t1">Heartbeat</button><span class="tip" role="tooltip" id="t1">A periodic signal from a worker. Silence past the timeout triggers requeue.</span></span>
+        <span class="tip-host"><button class="btn btn-s" type="button" aria-describedby="t2">Attempt ID</button><span class="tip" role="tooltip" id="t2">Distinguishes reassignments of the same chunk so duplicates can be discarded.</span></span></div>
+      <p class="dim" style="font-size:var(--t-small);margin-top:12px">Appears on hover (300 ms) and on focus. Esc dismisses.</p>
+    </div>
+    <div class="spec s4"><h3>Select · slider · toggle <span class="pv pv-prop">Proposed</span></h3>
+      <div style="display:grid;gap:var(--s-4)">
+        <div class="field"><label for="selDemo">Dataset (illustrative)</label><span class="sel"><select id="selDemo"><option>Support-ticket intents</option><option>Sentiment</option><option>Content safety</option><option>Answer verification</option></select></span></div>
+        <div class="field"><label for="slDemo">Chunk size <output id="slOut" class="tnum">8</output> items</label><input type="range" id="slDemo" min="1" max="32" value="8"></div>
+        <div class="sw-row"><button class="switch" role="switch" aria-checked="true" aria-labelledby="swl1" type="button"></button><span id="swl1">Auto-requeue on timeout</span></div>
+        <div class="sw-row"><button class="switch" role="switch" aria-checked="false" aria-labelledby="swl2" type="button" disabled></button><span id="swl2" class="dim">Disabled specimen</span></div>
+      </div>
+    </div>
+    <div class="spec s4"><h3>Input · error <span class="pv pv-prop">Proposed</span></h3>
+      <div class="field"><label for="inpDemo">Timeout (ticks)</label><input class="input" id="inpDemo" inputmode="numeric" value="5" aria-describedby="inpErr"></div>
+      <div id="inpErr" class="err-msg" role="alert" hidden></div>
+      <p class="dim" style="font-size:var(--t-small);margin-top:12px">Type a non-number or a value outside 1–60 to see the error state: border, edge bar, glyph and message.</p>
+    </div>
+
+    <div class="spec s5"><h3>Status markers <span class="pv pv-prop">Proposed</span></h3><div class="states" id="stMarkers"></div></div>
+    <div class="spec s7"><h3>Worker node glyphs · state × backend <span class="pv pv-prop">Proposed</span></h3><div class="glyph-matrix" id="glyphMatrix"></div><p class="dim" style="font-size:var(--t-small);margin-top:10px">Ring = state. Core = backend capability (solid WebGPU, ringed WASM/CPU, slashed unsupported).</p></div>
+
+    <div class="spec s7"><h3>Metric readouts <span class="pv pv-sim">Illustrative</span></h3>
+      <div class="metrics" id="metricsDemo"></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn btn-s" id="metricStep" type="button">Advance illustrative tick</button><span class="dim" style="font-size:var(--t-small)">Values derive from one small state, not random jitter.</span></div></div>
+    <div class="spec s5"><h3>Progress indicators <span class="pv pv-sim">Illustrative</span></h3>
+      <div class="prog-row"><span>Model download</span><span id="pgTxt" class="tnum">0%</span></div><div class="bar" id="pgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Model download"><i></i></div>
+      <div class="btn-row" style="margin:12px 0 var(--s-5)"><button class="btn btn-s" id="pgStart" type="button">Start</button><button class="btn btn-s" id="pgFail" type="button">Simulate failure</button><button class="btn btn-s" id="pgReset" type="button">Reset</button></div>
+      <div class="prog-row"><span>Batch (segmented)</span><span id="sgTxt" class="tnum">0 / 20 chunks</span></div><div class="seg-prog" id="sgProg" style="--n:20"></div></div>
+
+    <div class="spec s7"><h3>Data table · sortable <span class="pv pv-sim">Illustrative</span></h3><div class="tablewrap"><table class="tbl" id="tblDemo"></table></div></div>
+    <div class="spec s5"><h3>Chunk grid <span class="pv pv-sim">Illustrative</span></h3><div class="cg" id="cgDemo" style="--cols:12"></div>
+      <div class="legend"><span><i></i>queued</span><span><i data-s="processing"></i>in flight</span><span><i data-s="completed"></i>accepted</span><span><i data-s="recovery"></i>retry</span><span><i data-s="failure"></i>failed</span></div>
+      <p class="readout" id="cgRead" aria-live="polite">Select a cell to inspect.</p></div>
+
+    <div class="spec s7"><h3>Event log rows <span class="pv pv-sim">Illustrative</span></h3>
+      <div class="filters" id="logFilters" role="group" aria-label="Log filters"></div>
+      <div class="log" id="logDemo" tabindex="0" aria-label="Illustrative event log" role="log"></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn btn-s" id="logAdd" type="button">Append next event</button><button class="btn btn-s" id="logReset" type="button">Reset</button></div></div>
+    <div class="spec s5"><h3>Chart frame <span class="pv pv-sim">Illustrative</span></h3>
+      <div class="frame"><header><h4>Throughput</h4><span class="lbl">items / 10 ticks</span></header><div class="plot"><svg id="chartDemo" viewBox="0 0 320 150" role="img" aria-label="Illustrative throughput line chart. Use the buttons below to read values."></svg></div>
+        <footer><span id="chartRead" aria-live="polite">Hover or focus the plot</span><span>source: illustrative · not measured</span></footer></div>
+      <details class="alt"><summary>Data table fallback</summary><div class="tablewrap"><table class="tbl" id="chartTbl"></table></div></details></div>
+
+    <div class="spec s6"><h3>Command palette <span class="pv pv-opt">Optional</span></h3>
+      <p style="font-size:var(--t-small);color:var(--fg-2);margin-bottom:12px">A real palette: it jumps to lab sections and toggles motion. Open from the top bar or press <span class="kbd">Ctrl</span> <span class="kbd">K</span> / <span class="kbd">⌘ K</span>. Arrow keys, Enter, Esc.</p>
+      <button class="btn btn-s" id="palDemo" type="button">Open palette</button></div>
+    <div class="spec s6"><h3>Provenance labels · shape + text <span class="pv pv-prop">Proposed</span></h3>
+      <div class="btn-row" style="gap:18px" id="pvDemo"></div>
+      <div class="surface-light" style="margin-top:16px;padding:14px;display:flex;flex-wrap:wrap;gap:18px"><span class="pv pv-conf">Confirmed</span><span class="pv pv-prop">Proposed</span><span class="pv pv-opt">Optional</span><span class="pv pv-sim" style="color:#7A4F00">Simulated</span><span class="pv pv-fut">Needs integration</span></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ===================== 08 DASHBOARD ===================== -->
+<section class="lab-sec" id="dashboard" aria-labelledby="h-da">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">08</span>
+    <h2 id="h-da">Coordinator dashboard study</h2>
+    <p class="lede">An infrastructure observability product, not an admin template. Scrub or play the illustrative timeline: every panel derives from the same small state (workers, chunks, attempts, events), so a disconnect changes the topology, the grid, the stream and the benchmark together. This is not the simulation engine.</p>
+  </header>
+  <div class="tools"><div class="seg" role="group" aria-label="Dashboard viewport" data-for="dash"><button type="button" aria-pressed="true" data-vp="desktop">Desktop</button><button type="button" aria-pressed="false" data-vp="mobile">Mobile 390</button></div></div>
+  <div class="board" style="margin:0"><div class="stage" id="dashStage"><div class="vp" id="dashVp" data-vp="desktop"><div class="dash dirA" id="dash"></div></div></div></div>
+</div>
+</section>
+
+<!-- ===================== 09 WORKER ===================== -->
+<section class="lab-sec" id="worker" aria-labelledby="h-wk">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">09</span>
+    <h2 id="h-wk">Mobile worker study</h2>
+    <p class="lede">Onboarding with explicit consent, model loading, processing and stopped. Each phone is a live state machine. The device profile changes how the capability check resolves. Nothing here runs a model or uses your device; it is a visual study.</p>
+  </header>
+  <div class="tools"><div class="field" style="min-width:260px"><label for="devSel">Simulated device profile</label><span class="sel"><select id="devSel"><option value="gpu">Laptop · WebGPU available (simulated)</option><option value="cpu">Phone · WASM/CPU fallback (simulated)</option><option value="none">Older browser · unsupported (simulated)</option></select></span></div></div>
+  <div class="phones" id="phones"></div>
+  <p class="note neutral" style="margin-top:var(--s-6)"><b>Consent wording is a placeholder.</b> Who defines the real wording, and what it must cover, is an open question (see docs/OPEN_QUESTIONS.md, Q-C1). The copy avoids implying that a local network makes anything automatically private.</p>
+</div>
+</section>
+
+<!-- ===================== 10 MOTION ===================== -->
+<section class="lab-sec" id="motion" aria-labelledby="h-mo">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">10</span>
+    <h2 id="h-mo">Motion laboratory</h2>
+    <p class="lede">Each study states what it explains. Use <b>Pause motion</b> in the top bar (or your OS reduced-motion setting) to see the still equivalents. There is no scroll hijacking, no cursor trail and no bounce.</p>
+  </header>
+  <div class="mlab" id="mlab"></div>
+</div>
+</section>
+
+<!-- ===================== 11 REVIEW ===================== -->
+<section class="lab-sec" id="review" aria-labelledby="h-rv">
+<div class="in">
+  <header class="sec-head">
+    <span class="num">11</span>
+    <h2 id="h-rv">Anti-generic audit and decisions</h2>
+    <p class="lede">My own critique of the three directions against the rejection list, including what I changed after reviewing them. Then the decisions I need from you. Nothing is finalized.</p>
+  </header>
+  <div class="audit-grid"><table id="auditMatrix"></table></div>
+
+  <div class="review">
+    <h3 class="lbl">Decisions requiring your approval</h3>
+    <ol class="decisions" id="decisions"></ol>
+
+    <h3 class="lbl" style="margin-top:var(--s-6)">Your review (exports as Markdown)</h3>
+    <table class="rv-table" id="rvTable"></table>
+    <div class="field"><label for="rvNotes">Notes</label><textarea class="input" id="rvNotes" placeholder="What to keep, kill, or push further…"></textarea></div>
+    <div class="btn-row"><button class="btn btn-p" id="rvCopy" type="button">Copy review as Markdown</button><span class="dim" id="rvMsg" aria-live="polite" style="font-size:var(--t-small)"></span></div>
+  </div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- command palette -->
+<div class="pal-back" id="palBack" role="presentation"><div class="pal" role="dialog" aria-modal="true" aria-label="Jump to"><input id="palIn" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Jump to a section, or run a command…" autocomplete="off" spellcheck="false"><ul id="palList" role="listbox" aria-label="Results"></ul><div class="foot"><span>↑↓ navigate</span><span>↵ run</span><span>esc close</span></div></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/swarm.js"></script>
+<script src="js/components.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/phones.js"></script>
+<script src="js/motionlab.js"></script>
+<script src="js/review.js"></script>
+</body>
+</html>
