@@ -1,5 +1,5 @@
 # Python
-__pycache__/
+**/__pycache__/
 *.py[cod]
 *.pyd
 *.so
@@ -9,10 +9,12 @@ __pycache__/
 venv/
 env/
 
-# Environment Variables / Secrets
+# Environment Variables / Secrets / Certs / Local DB
 .env
 .env.*
 !.env.example
+backend/.certs/
+backend/*.db*
 
 # Testing
 .pytest_cache/
@@ -27,15 +29,17 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Build artifacts
+# Build artifacts & Node
 build/
 dist/
+worker/dist/
+worker/public/ort/
+node_modules/
 *.egg-info/
 
 # Logs
 *.log
-# Node
-node_modules/
 
 # Local mirrored models
 backend/models/*
+!backend/models/.gitkeep

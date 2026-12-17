@@ -213,6 +213,7 @@ function connectWebSocket() {
       sessionId,
       modelLoadedId,
       activeAttemptId: activeAttempt?.attemptId || null,
+      visibility: document.visibilityState || 'visible',
       capabilities: {
         backend: detectedBackend,
         deviceLabel: getDeviceLabel(),
@@ -295,6 +296,17 @@ function connectWebSocket() {
       return;
     }
 
+    if (msg.type === 'cancel_attempt') {
+      if (activeAttempt && activeAttempt.attemptId === msg.attemptId) {
+        appendLog(`Cancelled ${msg.attemptId}: ${msg.reason || 'completed by peer'}`);
+        activeAttempt = null;
+        stopHeartbeat();
+        currentChunkEl.textContent = '—';
+        setBadge(paused ? 'Paused' : 'Ready', paused ? 'loading' : 'ready');
+      }
+      return;
+    }
+
     if (msg.type === 'no_work') {
       scheduleWorkPoll(msg.retryAfterMs || 1500);
     }
@@ -360,5 +372,27 @@ reconnectBtn.addEventListener('click', () => {
   appendLog('Manual reconnect requested');
   connectWebSocket();
 });
+
+function handleReturnToForeground() {
+  if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+    reconnectDelayMs = 1000;
+    appendLog('Tab active — reconnecting immediately');
+    connectWebSocket();
+  } else if (ws.readyState === WebSocket.OPEN) {
+    sendWs({ type: 'worker_visibility', state: 'visible' });
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    sendWs({ type: 'worker_visibility', state: 'hidden' });
+    appendLog('Tab backgrounded (standby)');
+  } else {
+    handleReturnToForeground();
+  }
+});
+
+window.addEventListener('pageshow', handleReturnToForeground);
+window.addEventListener('online', handleReturnToForeground);
 
 inferenceWorker.postMessage({ type: 'probe' });
