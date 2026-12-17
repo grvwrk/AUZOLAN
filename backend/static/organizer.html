@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auzolan Coordinator Console</title>
+    <style>
+      :root {
+        --bg: #080a0d;
+        --panel: #12161c;
+        --panel-2: #181d25;
+        --border: #272e3a;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --lime: #c7fa75;
+        --blue: #5c9eff;
+        --warn: #f2b84b;
+        --err: #ff6b5e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 20px;
+        line-height: 1.45;
+      }
+      .shell { max-width: 1280px; margin: 0 auto; display: grid; gap: 16px; }
+      .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      h1 { margin: 0; font-size: 1.35rem; }
+      h2 { margin: 0 0 10px 0; font-size: 1rem; color: var(--text); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
+      .muted { color: var(--muted); font-size: 0.86rem; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .field { display: grid; gap: 5px; margin-bottom: 10px; }
+      label { font-size: 0.82rem; color: var(--muted); }
+      input, select, textarea {
+        width: 100%;
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 0.88rem;
+      }
+      textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 92px; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      button {
+        background: #1f2630;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+        cursor: pointer;
+      }
+      button.primary { background: var(--lime); color: #080a0d; border-color: var(--lime); font-weight: 600; }
+      button.blue { background: var(--blue); color: #080a0d; border-color: var(--blue); font-weight: 600; }
+      .qr-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+      .qr-box img { width: 132px; height: 132px; background: #fff; padding: 6px; border-radius: 6px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        border: 1px solid var(--border);
+      }
+      .pill.ready { color: var(--lime); border-color: var(--lime); }
+      .pill.inferring { color: var(--blue); border-color: var(--blue); }
+      .pill.loading_model { color: var(--warn); border-color: var(--warn); }
+      .pill.disconnected, .pill.error { color: var(--err); border-color: var(--err); }
+      .stat-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+      .stat-num { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .log-box {
+        max-height: 200px;
+        overflow-y: auto;
+        background: #090b0e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="header">
+        <div>
+          <h1>Auzolan Coordinator Console</h1>
+          <div class="muted mono" id="cluster-summary">Loading cluster...</div>
+        </div>
+        <div class="row">
+          <a href="/worker" target="_blank" rel="noopener"><button type="button">Open Local Worker Tab</button></a>
+          <span class="pill" id="ws-pill">WS: connecting</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="muted">Online Workers</div>
+          <div class="stat-num" id="stat-online">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="muted">Ready / Inferring</div>
+          <div class="stat-num" id="stat-ready">0 / 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="muted">Active Cluster Model</div>
+          <div class="mono" id="stat-model" style="margin-top:6px;">None assigned</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Step 1: Cluster & Join QR -->
+        <section class="card">
+          <h2>1. Cluster &amp; Worker Join</h2>
+          <div class="qr-box">
+            <img id="qr-img" src="/api/cluster/qr" alt="Worker join QR code" />
+            <div style="flex:1; min-width: 220px;">
+              <div class="muted">Scan QR or open on phones/laptops:</div>
+              <div class="mono" id="join-url" style="word-break:break-all; margin: 6px 0;">—</div>
+              <div class="field">
+                <label for="cluster-name">Cluster Name</label>
+                <input id="cluster-name" value="Auzolan Swarm" />
+              </div>
+              <div class="row">
+                <button id="reset-cluster-btn" class="primary">Create / Reset Cluster</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Model Selection / LAN Mirror -->
+        <section class="card">
+          <h2>2. Assign Model to Connected Nodes</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="model-source">Source</label>
+              <select id="model-source">
+                <option value="hf">Hugging Face Hub (Transformers.js)</option>
+                <option value="lan">Local LAN Host (/models/...)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="model-task">Task</label>
+              <select id="model-task">
+                <option value="text-classification">text-classification</option>
+                <option value="zero-shot-classification">zero-shot-classification</option>
+                <option value="text-generation">text-generation</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="model-id">Model ID (or LAN slug)</label>
+              <input id="model-id" value="Xenova/distilbert-base-uncased-finetuned-sst-2-english" />
+            </div>
+            <div class="field">
+              <label for="model-dtype">Quantization (dtype)</label>
+              <input id="model-dtype" value="q8" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="model-labels">Candidate Labels (comma-separated, for zero-shot / generation)</label>
+            <input id="model-labels" placeholder="billing, bug, feature, account" />
+          </div>
+          <div class="row">
+            <button id="assign-model-btn" class="primary">Push Model to Cluster</button>
+            <button id="mirror-model-btn">Mirror HF Model to LAN Host</button>
+          </div>
+          <div class="muted mono" id="model-feedback" style="margin-top:8px;"></div>
+        </section>
+      </div>
+
+      <!-- Step 3: Data Input (Batch OR Streaming) -->
+      <section class="card">
+        <h2>3. Provide Task Data (Batch All-at-Once OR Streaming)</h2>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="job-name">Job Name</label>
+              <input id="job-name" value="Batch Classification Job" />
+            </div>
+            <div class="field">
+              <label for="job-items">Items (JSON array `[{"text":"...","label":"..."}]` or one text per line)</label>
+              <textarea id="job-items">[
+  {"text": "My invoice was charged twice this month", "label": "NEGATIVE"},
+  {"text": "Love how fast the new dashboard loads!", "label": "POSITIVE"},
+  {"text": "App crashes whenever I export CSV", "label": "NEGATIVE"},
+  {"text": "Great customer support, solved in 2 minutes", "label": "POSITIVE"}
+]</textarea>
+            </div>
+            <div class="row">
+              <button id="submit-batch-btn" class="primary">Run Batch Job (All at Once)</button>
+              <button id="start-stream-btn" class="blue">Start Open Stream Job</button>
+              <button id="run-benchmark-btn">Run 1-vs-N Benchmark</button>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="stream-job-select">Active Streaming Job</label>
+              <select id="stream-job-select"></select>
+            </div>
+            <div class="field">
+              <label for="stream-item-text">Push Live Stream Item</label>
+              <input id="stream-item-text" placeholder="Enter text to classify live..." />
+            </div>
+            <div class="field">
+              <label for="stream-item-label">Optional Ground-Truth Label</label>
+              <input id="stream-item-label" placeholder="POSITIVE / NEGATIVE / ..." />
+            </div>
+            <div class="row">
+              <button id="push-stream-btn" class="blue">Push Item to Stream</button>
+              <button id="close-stream-btn">Close Stream</button>
+            </div>
+            <div class="muted mono" id="job-feedback" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workers Table -->
+      <section class="card">
+        <h2>Connected Nodes (Workers)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Worker</th>
+              <th>Backend</th>
+              <th>Status</th>
+              <th>Model Progress</th>
+              <th>Chunk Size</th>
+              <th>Speed</th>
+              <th>Done</th>
+            </tr>
+          </thead>
+          <tbody id="workers-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- Jobs & Benchmarks -->
+      <div class="grid-2">
+        <section class="card">
+          <h2>Jobs (Batch &amp; Streaming)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Mode</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Throughput</th>
+                <th>Accuracy</th>
+                <th>Est. Cloud Cost</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-tbody"></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>Coordinator Event Log &amp; Benchmarks</h2>
+          <div id="benchmark-box" class="mono muted" style="margin-bottom:10px;">No benchmarks run yet.</div>
+          <div id="events-log" class="log-box mono"></div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const wsPill = document.getElementById('ws-pill');
+      const clusterSummary = document.getElementById('cluster-summary');
+      const joinUrlEl = document.getElementById('join-url');
+      const qrImg = document.getElementById('qr-img');
+      const statOnline = document.getElementById('stat-online');
+      const statReady = document.getElementById('stat-ready');
+      const statModel = document.getElementById('stat-model');
+      const workersTbody = document.getElementById('workers-tbody');
+      const jobsTbody = document.getElementById('jobs-tbody');
+      const streamJobSelect = document.getElementById('stream-job-select');
+      const eventsLog = document.getElementById('events-log');
+      const benchmarkBox = document.getElementById('benchmark-box');
+      const modelFeedback = document.getElementById('model-feedback');
+      const jobFeedback = document.getElementById('job-feedback');
+
+      function parseItemsInput(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith('[')) {
+          return JSON.parse(trimmed);
+        }
+        return trimmed.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(text => ({ text }));
+      }
+
+      function renderSnapshot(snap) {
+        if (!snap) return;
+        const c = snap.cluster;
+        clusterSummary.textContent = `${c.name} (${c.cluster_id}) · Heartbeat ${c.heartbeat_interval_ms}ms / Timeout ${c.heartbeat_timeout_s}s`;
+        joinUrlEl.textContent = c.join_url;
+        statOnline.textContent = snap.stats.online_workers;
+        statReady.textContent = `${snap.stats.ready_workers} / ${snap.stats.inferring_workers}`;
+        statModel.textContent = c.model ? `${c.model.model_id} (${c.model.source}, ${c.model.task})` : 'None assigned';
+
+        workersTbody.innerHTML = snap.workers.map(w => `
+          <tr>
+            <td class="mono">${w.display_name} <span class="muted">(${w.worker_id})</span><br><span class="muted">${w.device_label} · reconnects: ${w.reconnect_count}</span></td>
+            <td class="mono">${w.backend}</td>
+            <td><span class="pill ${w.status}">${w.status}</span></td>
+            <td class="mono">${w.model_progress}% <span class="muted">${w.model_message}</span></td>
+            <td class="mono">${w.recommended_chunk_size}</td>
+            <td class="mono">${w.avg_items_per_sec} it/s</td>
+            <td class="mono">${w.items_completed} (${w.chunks_completed} chk)</td>
+          </tr>
+        `).join('') || '<tr><td colspan="7" class="muted">No workers connected yet.</td></tr>';
+
+        jobsTbody.innerHTML = snap.jobs.map(j => `
+          <tr>
+            <td class="mono">${j.name}<br><span class="muted">${j.job_id}</span></td>
+            <td class="mono">${j.mode}${j.mode === 'stream' && !j.stream_closed ? ' (open)' : ''}</td>
+            <td class="mono">${j.status}</td>
+            <td class="mono">${j.completed_items}/${j.total_items} (requeued: ${j.requeued_chunks})</td>
+            <td class="mono">${j.throughput_items_per_sec} it/s</td>
+            <td class="mono">${j.accuracy === null ? '—' : (j.accuracy * 100).toFixed(1) + '%'}</td>
+            <td class="mono">$${j.estimated_cloud_cost_usd.toFixed(4)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="7" class="muted">No jobs yet.</td></tr>';
+
+        const openStreams = snap.jobs.filter(j => j.mode === 'stream' && !j.stream_closed);
+        const prev = streamJobSelect.value;
+        streamJobSelect.innerHTML = openStreams.map(j => `<option value="${j.job_id}">${j.name} (${j.job_id})</option>`).join('')
+          || '<option value="">No open streaming jobs</option>';
+        if (prev && openStreams.some(j => j.job_id === prev)) {
+          streamJobSelect.value = prev;
+        }
+
+        if (snap.benchmarks.length > 0) {
+          benchmarkBox.innerHTML = snap.benchmarks.map(b => {
+            if (b.status !== 'completed') return `${b.name}: ${b.status} ${b.error || ''}`;
+            return `${b.name}: 1-worker=${b.single.throughput_items_per_sec} it/s (${b.single.elapsed_seconds}s) vs ${b.multi.workers_used}-workers=${b.multi.throughput_items_per_sec} it/s (${b.multi.elapsed_seconds}s) → ${b.speedup_factor}x speedup`;
+          }).join('<br>');
+        }
+
+        eventsLog.textContent = snap.events.map(e => `[${e.ts.slice(11, 19)}] ${e.kind}: ${e.message}`).join('\n');
+      }
+
+      function connectDashboardWs() {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${proto}//${location.host}/ws/dashboard`);
+        ws.onopen = () => { wsPill.textContent = 'WS: live'; wsPill.className = 'pill ready'; };
+        ws.onmessage = (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'model_mirror_progress') {
+            const p = msg.payload;
+            modelFeedback.textContent = `Mirroring ${p.model_id}: ${p.file_index}/${p.total_files} (${p.file})`;
+          }
+          if (msg.snapshot) renderSnapshot(msg.snapshot);
+        };
+        ws.onclose = () => {
+          wsPill.textContent = 'WS: reconnecting';
+          wsPill.className = 'pill error';
+          setTimeout(connectDashboardWs, 1500);
+        };
+      }
+
+      document.getElementById('reset-cluster-btn').addEventListener('click', async () => {
+        const name = document.getElementById('cluster-name').value.trim() || 'Auzolan Swarm';
+        const res = await fetch('/api/cluster', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        renderSnapshot(await res.json());
+        qrImg.src = `/api/cluster/qr?t=${Date.now()}`;
+      });
+
+      document.getElementById('assign-model-btn').addEventListener('click', async () => {
+        const labelsRaw = document.getElementById('model-labels').value.trim();
+        const body = {
+          model_id: document.getElementById('model-id').value.trim(),
+          source: document.getElementById('model-source').value,
+          task: document.getElementById('model-task').value,
+          dtype: document.getElementById('model-dtype').value.trim() || 'q8',
+          labels: labelsRaw ? labelsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
+        };
+        const res = await fetch('/api/cluster/model', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          modelFeedback.textContent = `Error: ${err.detail}`;
+          return;
+        }
+        modelFeedback.textContent = `Pushed ${body.model_id} to cluster nodes.`;
+        renderSnapshot(await res.json());
+      });
+
+      document.getElementById('mirror-model-btn').addEventListener('click', async () => {
+        const model_id = document.getElementById('model-id').value.trim();
+        modelFeedback.textContent = `Mirroring ${model_id} to backend/models/...`;
+        const res = await fetch('/api/models/mirror', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model_id }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          modelFeedback.textContent = `Mirror failed: ${data.detail}`;
+          return;
+        }
+        document.getElementById('model-source').value = 'lan';
+        document.getElementById('model-id').value = data.slug;
+        modelFeedback.textContent = `Mirrored to ${data.lan_path} (${data.file_count} files). Click "Push Model to Cluster".`;
+      });
+
+      document.getElementById('submit-batch-btn').addEventListener('click', async () => {
+        const items = parseItemsInput(document.getElementById('job-items').value);
+        const name = document.getElementById('job-name').value.trim() || 'Batch Job';
+        const res = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, mode: 'batch', items }),
+        });
+        const data = await res.json();
+        jobFeedback.textContent = `Started batch job ${data.job_id} (${data.total_items} items).`;
+      });
+
+      document.getElementById('start-stream-btn').addEventListener('click', async () => {
+        const items = parseItemsInput(document.getElementById('job-items').value);
+        const name = document.getElementById('job-name').value.trim() || 'Streaming Job';
+        const res = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, mode: 'stream', items }),
+        });
+        const data = await res.json();
+        jobFeedback.textContent = `Started open stream job ${data.job_id}.`;
+      });
+
+      document.getElementById('push-stream-btn').addEventListener('click', async () => {
+        const jobId = streamJobSelect.value;
+        const text = document.getElementById('stream-item-text').value.trim();
+        const label = document.getElementById('stream-item-label').value.trim() || null;
+        if (!jobId || !text) return;
+        const res = await fetch(`/api/jobs/${jobId}/items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: [{ text, label }] }),
+        });
+        if (res.ok) {
+          document.getElementById('stream-item-text').value = '';
+          jobFeedback.textContent = `Pushed 1 item into stream ${jobId}.`;
+        }
+      });
+
+      document.getElementById('close-stream-btn').addEventListener('click', async () => {
+        const jobId = streamJobSelect.value;
+        if (!jobId) return;
+        await fetch(`/api/jobs/${jobId}/close`, { method: 'POST' });
+        jobFeedback.textContent = `Closed stream ${jobId}.`;
+      });
+
+      document.getElementById('run-benchmark-btn').addEventListener('click', async () => {
+        const items = parseItemsInput(document.getElementById('job-items').value);
+        const res = await fetch('/api/benchmarks/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: '1-vs-N Benchmark', items }),
+        });
+        const data = await res.json();
+        jobFeedback.textContent = res.ok ? 'Benchmark started...' : `Error: ${data.detail}`;
+      });
+
+      connectDashboardWs();
+    </script>
+  </body>
+</html>

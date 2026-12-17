@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auzolan Browser Worker</title>
+    <style>
+      :root {
+        --bg: #0b0d10;
+        --panel: #14181e;
+        --border: #2a313c;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #a3e635;
+        --blue: #60a5fa;
+        --warn: #fbbf24;
+        --err: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 16px;
+        line-height: 1.45;
+      }
+      .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
+      .muted { color: var(--muted); font-size: 0.88rem; }
+      .badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+      }
+      .badge.ready { color: var(--accent); border-color: var(--accent); }
+      .badge.inferring { color: var(--blue); border-color: var(--blue); }
+      .badge.loading { color: var(--warn); border-color: var(--warn); }
+      .badge.error { color: var(--err); border-color: var(--err); }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .stat { background: #0f1318; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+      .stat-val { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      progress { width: 100%; height: 10px; accent-color: var(--accent); }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      button {
+        background: #1f2630;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      button.primary { background: var(--accent); color: #090b0e; border-color: var(--accent); font-weight: 600; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      #log {
+        max-height: 220px;
+        overflow-y: auto;
+        background: #090b0e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 520px) { .grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+    <script type="module" crossorigin src="/worker/assets/index-BCNw7Uoa.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="card">
+        <div class="row">
+          <div>
+            <h1>Auzolan Browser Worker</h1>
+            <div class="muted mono" id="worker-meta">Initializing identity...</div>
+          </div>
+          <span class="badge" id="status-badge">Connecting</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="margin-bottom: 8px;">
+          <strong>Model Status</strong>
+          <span class="mono muted" id="backend-label">Detecting WebGPU / WASM...</span>
+        </div>
+        <div class="mono" id="model-name">Waiting for organizer to assign a model...</div>
+        <div style="margin: 8px 0;">
+          <progress id="model-progress" max="100" value="0"></progress>
+        </div>
+        <div class="muted mono" id="model-detail">Idle</div>
+      </section>
+
+      <section class="card">
+        <div class="grid">
+          <div class="stat">
+            <div class="muted">Items Done</div>
+            <div class="stat-val" id="items-done">0</div>
+          </div>
+          <div class="stat">
+            <div class="muted">Chunks Done</div>
+            <div class="stat-val" id="chunks-done">0</div>
+          </div>
+          <div class="stat">
+            <div class="muted">Current Chunk</div>
+            <div class="stat-val mono" id="current-chunk" style="font-size:0.95rem;">—</div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top: 12px;">
+          <button id="toggle-pause-btn">Pause Pulling Work</button>
+          <button id="wakelock-btn">Keep Screen Awake</button>
+          <button id="reconnect-btn">Reconnect Socket</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="margin-bottom: 8px;">
+          <strong>Worker Log</strong>
+          <span class="muted mono" id="ws-state">WS: closed</span>
+        </div>
+        <div id="log" class="mono"></div>
+      </section>
+    </main>
+  </body>
+</html>
