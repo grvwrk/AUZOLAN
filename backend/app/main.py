@@ -4,18 +4,24 @@ import asyncio
 import csv
 import io
 import json
+import mimetypes
 import os
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+mimetypes.add_type("application/javascript", ".mjs")
+mimetypes.add_type("application/wasm", ".wasm")
+
 import qrcode
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .coordinator import Coordinator
+from .datasets import get_dataset_items, list_datasets
 from .lan_models import list_local_models, mirror_hf_model, resolve_model_dir, sanitize_slug, save_uploaded_model_file
 from .models import (
     AppendItemsRequest,
@@ -42,6 +48,18 @@ def _create_coordinator() -> Coordinator:
 coordinator = _create_coordinator()
 
 
+def require_organizer_pin(
+    x_auzolan_pin: str | None = Header(default=None),
+    pin: str | None = Query(default=None),
+) -> None:
+    expected = coordinator.organizer_pin
+    if not expected:
+        return
+    supplied = x_auzolan_pin or pin or ""
+    if not secrets.compare_digest(supplied, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing organizer PIN")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     reaper_task = asyncio.create_task(coordinator.reaper_loop(interval_s=1.0))
@@ -55,7 +73,7 @@ async def lifespan(_app: FastAPI):
             pass
 
 
-app = FastAPI(title="Auzolan Coordinator", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Auzolan Coordinator", version="0.2.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,7 +96,13 @@ async def health() -> dict[str, Any]:
         "ok": True,
         "cluster_id": coordinator.cluster.cluster_id,
         "lan_ip": coordinator.lan_ip,
+        "auth_required": bool(coordinator.organizer_pin),
     }
+
+
+@app.get("/api/auth/verify", dependencies=[Depends(require_organizer_pin)])
+async def verify_auth() -> dict[str, Any]:
+    return {"ok": True}
 
 
 # --- Cluster & QR ---
@@ -90,7 +114,7 @@ async def get_cluster(request: Request) -> dict[str, Any]:
     return coordinator.get_snapshot()
 
 
-@app.post("/api/cluster")
+@app.post("/api/cluster", dependencies=[Depends(require_organizer_pin)])
 async def create_cluster(req: CreateClusterRequest, request: Request) -> dict[str, Any]:
     _sync_origin(request)
     await coordinator.create_cluster(req)
@@ -103,7 +127,7 @@ async def get_cluster_qr(request: Request) -> Response:
     _sync_origin(request)
     img = qrcode.make(coordinator.cluster.join_url)
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf, kind="PNG")
     return Response(content=buf.getvalue(), media_type="image/png")
 
 
@@ -115,19 +139,25 @@ async def get_models() -> dict[str, Any]:
     return {"local_models": list_local_models()}
 
 
-@app.post("/api/cluster/model")
+@app.post("/api/cluster/model", dependencies=[Depends(require_organizer_pin)])
 async def set_cluster_model(spec: ModelSpec) -> dict[str, Any]:
     if spec.source == "lan":
         slug = sanitize_slug(spec.model_id)
         model_dir = resolve_model_dir(slug)
+        if not model_dir.exists() and "/" in spec.model_id:
+            alt_slug = sanitize_slug(spec.model_id.replace("/", "--"))
+            alt_dir = resolve_model_dir(alt_slug)
+            if alt_dir.exists():
+                slug, model_dir = alt_slug, alt_dir
         if not model_dir.exists():
             raise HTTPException(status_code=404, detail=f"Local model '{slug}' not found in backend/models/")
+        spec.model_id = slug
         spec.lan_path = f"/models/{slug}/"
     await coordinator.set_model(spec)
     return coordinator.get_snapshot()
 
 
-@app.post("/api/models/mirror")
+@app.post("/api/models/mirror", dependencies=[Depends(require_organizer_pin)])
 async def mirror_model(req: MirrorModelRequest) -> dict[str, Any]:
     async def on_progress(idx: int, total: int, rel_path: str, downloaded_bytes: int) -> None:
         await coordinator.broadcast_dashboard(
@@ -146,6 +176,7 @@ async def mirror_model(req: MirrorModelRequest) -> dict[str, Any]:
             model_id=req.model_id,
             slug=req.slug,
             revision=req.revision,
+            dtype=req.dtype,
             progress_cb=on_progress,
         )
         return {"ok": True, **result}
@@ -153,7 +184,7 @@ async def mirror_model(req: MirrorModelRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post("/api/models/upload")
+@app.post("/api/models/upload", dependencies=[Depends(require_organizer_pin)])
 async def upload_model_files(
     slug: str = Form(...),
     files: list[UploadFile] = File(...),
@@ -185,7 +216,24 @@ async def serve_lan_model_file(slug: str, file_path: str) -> FileResponse:
     )
 
 
-# --- Jobs: Batch & Streaming ---
+# --- Built-in Datasets ---
+
+
+@app.get("/api/datasets")
+async def api_list_datasets() -> dict[str, Any]:
+    return {"datasets": list_datasets()}
+
+
+@app.get("/api/datasets/{dataset_id}")
+async def api_get_dataset(dataset_id: str) -> dict[str, Any]:
+    try:
+        items = get_dataset_items(dataset_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"dataset_id": dataset_id, "items": [it.model_dump() for it in items]}
+
+
+# --- Jobs: Batch, Streaming & Export ---
 
 
 def _parse_uploaded_items(raw_bytes: bytes, filename: str) -> list[WorkItemInput]:
@@ -224,7 +272,6 @@ def _parse_uploaded_items(raw_bytes: bytes, filename: str) -> list[WorkItemInput
             )
         return items
 
-    # Plain newline-delimited texts
     for line in text.splitlines():
         line = line.strip()
         if line:
@@ -232,12 +279,12 @@ def _parse_uploaded_items(raw_bytes: bytes, filename: str) -> list[WorkItemInput
     return items
 
 
-@app.post("/api/jobs")
+@app.post("/api/jobs", dependencies=[Depends(require_organizer_pin)])
 async def create_job(req: CreateJobRequest) -> dict[str, Any]:
     return await coordinator.create_job(req)
 
 
-@app.post("/api/jobs/upload")
+@app.post("/api/jobs/upload", dependencies=[Depends(require_organizer_pin)])
 async def create_job_from_upload(
     file: UploadFile = File(...),
     name: str = Form("Uploaded Batch Job"),
@@ -261,7 +308,7 @@ async def create_job_from_upload(
     )
 
 
-@app.post("/api/jobs/{job_id}/items")
+@app.post("/api/jobs/{job_id}/items", dependencies=[Depends(require_organizer_pin)])
 async def append_job_items(job_id: str, req: AppendItemsRequest) -> dict[str, Any]:
     try:
         return await coordinator.append_job_items(job_id, req.items)
@@ -271,7 +318,7 @@ async def append_job_items(job_id: str, req: AppendItemsRequest) -> dict[str, An
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post("/api/jobs/{job_id}/close")
+@app.post("/api/jobs/{job_id}/close", dependencies=[Depends(require_organizer_pin)])
 async def close_job_stream(job_id: str) -> dict[str, Any]:
     try:
         return await coordinator.close_job_stream(job_id)
@@ -296,14 +343,78 @@ async def get_job(job_id: str) -> dict[str, Any]:
 async def get_job_results(job_id: str) -> dict[str, Any]:
     if job_id not in coordinator.jobs:
         raise HTTPException(status_code=404, detail="Job not found")
-    results = [r.model_dump(mode="json") for r in coordinator.job_results[job_id].values()]
+    items_map = coordinator.job_items.get(job_id, {})
+    results = []
+    for r in coordinator.job_results[job_id].values():
+        d = r.model_dump(mode="json")
+        src = items_map.get(r.item_id)
+        d["text"] = src.text if src else ""
+        results.append(d)
     return {"job": coordinator._serialize_job(coordinator.jobs[job_id]), "results": results}
+
+
+@app.get("/api/jobs/{job_id}/export")
+async def export_job_results(
+    job_id: str,
+    format: str = Query(default="csv", pattern="^(csv|json)$"),
+) -> Response:
+    if job_id not in coordinator.jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+    job_meta = coordinator._serialize_job(coordinator.jobs[job_id])
+    items_map = coordinator.job_items.get(job_id, {})
+    rows = []
+    for r in coordinator.job_results[job_id].values():
+        src = items_map.get(r.item_id)
+        rows.append(
+            {
+                "item_id": r.item_id,
+                "text": src.text if src else "",
+                "predicted_label": r.predicted_label,
+                "ground_truth": r.ground_truth if r.ground_truth is not None else "",
+                "is_correct": r.is_correct if r.is_correct is not None else "",
+                "confidence": r.confidence if r.confidence is not None else "",
+                "latency_ms": r.latency_ms if r.latency_ms is not None else "",
+                "worker_id": r.worker_id,
+                "chunk_id": r.chunk_id,
+                "attempt_id": r.attempt_id,
+            }
+        )
+
+    if format == "json":
+        payload = json.dumps({"job": job_meta, "results": rows}, indent=2)
+        return Response(
+            content=payload,
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{job_id}_results.json"'},
+        )
+
+    buf = io.StringIO()
+    fieldnames = [
+        "item_id",
+        "text",
+        "predicted_label",
+        "ground_truth",
+        "is_correct",
+        "confidence",
+        "latency_ms",
+        "worker_id",
+        "chunk_id",
+        "attempt_id",
+    ]
+    writer = csv.DictWriter(buf, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(rows)
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{job_id}_results.csv"'},
+    )
 
 
 # --- Benchmark Runner ---
 
 
-@app.post("/api/benchmarks/run")
+@app.post("/api/benchmarks/run", dependencies=[Depends(require_organizer_pin)])
 async def run_benchmark(
     req: BenchmarkRunRequest,
     wait: bool = Query(default=False),
@@ -326,7 +437,7 @@ async def run_benchmark(
     if ready_count < 1:
         raise HTTPException(status_code=400, detail="At least 1 ready worker with a loaded model is required")
 
-    task = asyncio.create_task(
+    asyncio.create_task(
         coordinator.run_benchmark(
             name=req.name,
             items=req.items,
@@ -365,6 +476,8 @@ async def ws_worker(websocket: WebSocket) -> None:
 
             if msg_type == "model_progress":
                 await coordinator.handle_model_progress(worker_id, msg)
+            elif msg_type == "worker_visibility":
+                await coordinator.handle_visibility(worker_id, msg)
             elif msg_type == "request_work":
                 await coordinator.assign_next_chunk(worker_id)
             elif msg_type == "heartbeat":
@@ -396,7 +509,11 @@ async def ws_dashboard(websocket: WebSocket) -> None:
 
 
 @app.websocket("/ws/ingest/{job_id}")
-async def ws_ingest(websocket: WebSocket, job_id: str) -> None:
+async def ws_ingest(websocket: WebSocket, job_id: str, pin: str | None = Query(default=None)) -> None:
+    expected = coordinator.organizer_pin
+    if expected and not secrets.compare_digest(pin or "", expected):
+        await websocket.close(code=1008, reason="Invalid or missing organizer PIN")
+        return
     if job_id not in coordinator.jobs:
         await websocket.close(code=1008, reason="Job not found")
         return

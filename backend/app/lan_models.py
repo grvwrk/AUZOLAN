@@ -49,19 +49,49 @@ def list_local_models() -> list[dict[str, Any]]:
     return items
 
 
-def _should_mirror_file(path: str) -> bool:
+def _is_support_file(path: str) -> bool:
     lower = path.lower()
-    if lower.endswith((".json", ".txt", ".model", ".tiktoken", ".wasm")):
+    return lower.endswith((".json", ".txt", ".model", ".tiktoken", ".wasm"))
+
+
+def _is_onnx_file(path: str) -> bool:
+    lower = path.lower()
+    return lower.endswith(".onnx") or ".onnx_data" in lower
+
+
+def _matches_dtype(path: str, dtype: str | None) -> bool:
+    if not dtype:
         return True
-    if lower.endswith(".onnx") or ".onnx_data" in lower:
-        return True
-    return False
+    name = Path(path).name.lower()
+    d = dtype.strip().lower()
+    if d in ("q8", "int8", "uint8"):
+        return any(tok in name for tok in ("quantized", "q8", "int8", "uint8"))
+    if d in ("q4", "q4f16", "bnb4"):
+        return "q4" in name or "bnb4" in name
+    if d == "fp16":
+        return "fp16" in name
+    if d == "fp32":
+        return not any(tok in name for tok in ("quantized", "q8", "q4", "int8", "uint8", "fp16", "bnb4"))
+    return d in name
+
+
+def _select_repo_files(entries: list[dict[str, Any]], dtype: str | None) -> list[dict[str, Any]]:
+    support_files = [
+        e for e in entries if e.get("type") == "file" and _is_support_file(e.get("path", ""))
+    ]
+    all_onnx = [
+        e for e in entries if e.get("type") == "file" and _is_onnx_file(e.get("path", ""))
+    ]
+    matched_onnx = [e for e in all_onnx if _matches_dtype(e.get("path", ""), dtype)]
+    chosen_onnx = matched_onnx if matched_onnx else all_onnx
+    return support_files + chosen_onnx
 
 
 async def mirror_hf_model(
     model_id: str,
     slug: str | None = None,
     revision: str = "main",
+    dtype: str | None = "q8",
     progress_cb: Any | None = None,
 ) -> dict[str, Any]:
     """Download Hugging Face Transformers.js / ONNX files into local models/ directory for LAN serving."""
@@ -75,11 +105,8 @@ async def mirror_hf_model(
         resp.raise_for_status()
         entries = resp.json()
 
-        files_to_fetch = [
-            e for e in entries
-            if e.get("type") == "file" and _should_mirror_file(e.get("path", ""))
-        ]
-        if not files_to_fetch:
+        files_to_fetch = _select_repo_files(entries, dtype=dtype)
+        if not files_to_fetch or not any(_is_onnx_file(e.get("path", "")) for e in files_to_fetch):
             raise ValueError(f"No ONNX/config files found in Hugging Face repo '{model_id}'")
 
         total_files = len(files_to_fetch)

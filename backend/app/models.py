@@ -22,6 +22,7 @@ class WorkerStatus(str, Enum):
     LOADING_MODEL = "loading_model"
     READY = "ready"
     INFERRING = "inferring"
+    STANDBY = "standby"
     DISCONNECTED = "disconnected"
     ERROR = "error"
 
@@ -97,6 +98,7 @@ class Attempt(BaseModel):
     job_id: str
     worker_id: str
     status: AttemptStatus = AttemptStatus.IN_FLIGHT
+    is_speculative: bool = False
     assigned_at: datetime = Field(default_factory=utc_now)
     last_heartbeat_at: datetime = Field(default_factory=utc_now)
     finished_at: datetime | None = None
@@ -110,6 +112,8 @@ class Chunk(BaseModel):
     item_ids: list[str]
     status: ChunkStatus = ChunkStatus.PENDING
     active_attempt_id: str | None = None
+    in_flight_attempt_ids: list[str] = Field(default_factory=list)
+    assigned_worker_ids: list[str] = Field(default_factory=list)
     retry_count: int = 0
     created_at: datetime = Field(default_factory=utc_now)
     completed_at: datetime | None = None
@@ -209,8 +213,9 @@ class ClusterInfo(BaseModel):
     created_at: datetime = Field(default_factory=utc_now)
     join_url: str
     heartbeat_interval_ms: int = 2500
-    heartbeat_timeout_s: float = 10.0
+    heartbeat_timeout_s: float = 20.0
     target_chunk_duration_s: float = 5.0
+    speculative_after_s: float = 3.0
     max_active_workers: int | None = None
     model: ModelSpec | None = None
 
@@ -218,8 +223,9 @@ class ClusterInfo(BaseModel):
 class CreateClusterRequest(BaseModel):
     name: str = "Auzolan Swarm"
     heartbeat_interval_ms: int = Field(default=2500, ge=500, le=15000)
-    heartbeat_timeout_s: float = Field(default=10.0, ge=3.0, le=120.0)
+    heartbeat_timeout_s: float = Field(default=20.0, ge=3.0, le=120.0)
     target_chunk_duration_s: float = Field(default=5.0, ge=1.0, le=30.0)
+    speculative_after_s: float = Field(default=3.0, ge=0.0, le=60.0)
 
 
 class CreateJobRequest(BaseModel):
@@ -239,6 +245,7 @@ class MirrorModelRequest(BaseModel):
     model_id: str = Field(..., min_length=1)
     slug: str | None = None
     revision: str = "main"
+    dtype: str | None = "q8"
 
 
 class BenchmarkRunRequest(BaseModel):

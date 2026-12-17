@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import secrets
 import socket
 from collections import deque
+from pathlib import Path
 from typing import Any
 
 from fastapi import WebSocket
@@ -32,8 +35,11 @@ from .models import (
     new_id,
     utc_now,
 )
+from .storage import StateStore
 
 logger = logging.getLogger("auzolan.coordinator")
+
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "auzolan_state.db"
 
 
 def detect_lan_ip() -> str:
@@ -60,13 +66,30 @@ def _normalize_label(value: str | None) -> str:
 
 
 class Coordinator:
-    """Central Auzolan coordinator managing cluster, workers, dynamic chunks, heartbeats, and benchmarks."""
+    """Central Auzolan coordinator managing cluster, workers, dynamic chunks, heartbeats, persistence, and benchmarks."""
 
-    def __init__(self, scheme: str = "http", port: int = 8000) -> None:
+    def __init__(
+        self,
+        scheme: str = "http",
+        port: int = 8000,
+        db_path: Path | str | None = None,
+        organizer_pin: str | None = None,
+    ) -> None:
         self.scheme = scheme
         self.port = port
         self.lan_ip = detect_lan_ip()
         self.cluster = self._make_cluster(CreateClusterRequest())
+
+        env_pin = os.environ.get("AUZOLAN_PIN")
+        if organizer_pin is not None:
+            self.organizer_pin = organizer_pin
+        elif env_pin is not None:
+            self.organizer_pin = env_pin
+        else:
+            self.organizer_pin = f"{secrets.randbelow(900000) + 100000}"
+
+        resolved_db = db_path or os.environ.get("AUZOLAN_DB_PATH") or DEFAULT_DB_PATH
+        self.store = StateStore(resolved_db)
 
         self.workers: dict[str, WorkerInfo] = {}
         self.worker_sockets: dict[str, WebSocket] = {}
@@ -86,6 +109,28 @@ class Coordinator:
         self.events_log: deque[dict[str, Any]] = deque(maxlen=200)
         self._lock = asyncio.Lock()
 
+        self._hydrate_from_store()
+
+    def _hydrate_from_store(self) -> None:
+        loaded = self.store.load_all()
+        for job in loaded["jobs"]:
+            jid = job.job_id
+            items = loaded["items_by_job"].get(jid, [])
+            results = loaded["results_by_job"].get(jid, {})
+            self.jobs[jid] = job
+            self.job_order.append(jid)
+            self.job_items[jid] = {it.id: it for it in items}
+            self.job_results[jid] = results
+            pending = [it.id for it in items if it.id not in results]
+            self.job_pending_queues[jid] = deque(pending)
+            self.job_retry_queues[jid] = deque()
+            ev = asyncio.Event()
+            if job.status == JobStatus.COMPLETED:
+                ev.set()
+            self.job_completion_events[jid] = ev
+        for report in loaded["benchmarks"]:
+            self.benchmarks[report.benchmark_id] = report
+
     def _make_cluster(self, req: CreateClusterRequest) -> ClusterInfo:
         self.lan_ip = detect_lan_ip()
         return ClusterInfo(
@@ -95,6 +140,7 @@ class Coordinator:
             heartbeat_interval_ms=req.heartbeat_interval_ms,
             heartbeat_timeout_s=req.heartbeat_timeout_s,
             target_chunk_duration_s=req.target_chunk_duration_s,
+            speculative_after_s=req.speculative_after_s,
         )
 
     def update_network_origin(self, scheme: str, host_header: str | None = None) -> None:
@@ -168,13 +214,16 @@ class Coordinator:
         benchmarks = [b.model_dump(mode="json") for b in reversed(list(self.benchmarks.values()))]
         ready_workers = sum(1 for w in self.workers.values() if w.status == WorkerStatus.READY)
         inferring_workers = sum(1 for w in self.workers.values() if w.status == WorkerStatus.INFERRING)
+        standby_workers = sum(1 for w in self.workers.values() if w.status == WorkerStatus.STANDBY)
         online_workers = sum(1 for w in self.workers.values() if w.status != WorkerStatus.DISCONNECTED)
         return {
             "cluster": self.cluster.model_dump(mode="json"),
+            "auth_required": bool(self.organizer_pin),
             "stats": {
                 "online_workers": online_workers,
                 "ready_workers": ready_workers,
                 "inferring_workers": inferring_workers,
+                "standby_workers": standby_workers,
                 "total_workers_seen": len(self.workers),
             },
             "workers": workers,
@@ -188,6 +237,8 @@ class Coordinator:
     async def create_cluster(self, req: CreateClusterRequest) -> ClusterInfo:
         async with self._lock:
             old_sockets = list(self.worker_sockets.values())
+            for ev in self.job_completion_events.values():
+                ev.set()
             self.cluster = self._make_cluster(req)
             self.workers.clear()
             self.worker_sockets.clear()
@@ -201,6 +252,7 @@ class Coordinator:
             self.job_results.clear()
             self.job_completion_events.clear()
             self.events_log.clear()
+            self.store.clear_jobs()
             self._record_event("cluster_created", f"Created cluster '{self.cluster.name}' ({self.cluster.cluster_id})")
 
         for ws in old_sockets:
@@ -249,6 +301,7 @@ class Coordinator:
         )
         model_loaded_id = payload.get("modelLoadedId")
         active_attempt_id = payload.get("activeAttemptId")
+        visibility = str(payload.get("visibility") or "visible").lower()
 
         async with self._lock:
             self.worker_sockets[worker_id] = ws
@@ -289,7 +342,7 @@ class Coordinator:
                     {"worker_id": worker_id},
                 )
 
-            # Check whether an in-flight attempt from before disconnect is still active
+            # Resume in-flight attempt if still active
             resumed_attempt: Attempt | None = None
             if active_attempt_id and active_attempt_id in self.attempts:
                 att = self.attempts[active_attempt_id]
@@ -307,7 +360,7 @@ class Coordinator:
                     worker.model_loaded_id = model_loaded_id
                     worker.model_progress = 100.0
                     worker.model_message = "Ready"
-                    worker.status = WorkerStatus.READY
+                    worker.status = WorkerStatus.STANDBY if visibility == "hidden" else WorkerStatus.READY
                 elif self.cluster.model:
                     worker.status = WorkerStatus.LOADING_MODEL
                     worker.model_progress = 0.0
@@ -337,6 +390,27 @@ class Coordinator:
         if worker.status == WorkerStatus.READY:
             await self.assign_next_chunk(worker_id)
         return worker
+
+    async def handle_visibility(self, worker_id: str, payload: dict[str, Any]) -> None:
+        state = str(payload.get("state") or "visible").lower()
+        became_ready = False
+        async with self._lock:
+            worker = self.workers.get(worker_id)
+            if not worker:
+                return
+            worker.last_seen_at = utc_now()
+            if state == "hidden":
+                if worker.status == WorkerStatus.READY and worker.active_attempt_id is None:
+                    worker.status = WorkerStatus.STANDBY
+                    self._record_event("worker_standby", f"{worker.display_name} tab backgrounded (standby)")
+            elif state == "visible":
+                if worker.status == WorkerStatus.STANDBY:
+                    worker.status = WorkerStatus.READY
+                    became_ready = True
+                    self._record_event("worker_active", f"{worker.display_name} tab returned (ready)")
+        await self.broadcast_dashboard("worker_visibility")
+        if became_ready:
+            await self.assign_next_chunk(worker_id)
 
     async def handle_model_progress(self, worker_id: str, payload: dict[str, Any]) -> None:
         model_id = payload.get("modelId")
@@ -406,10 +480,19 @@ class Coordinator:
 
     # --- Jobs (Batch & Streaming) ---
 
-    def _to_work_items(self, raw_items: list[WorkItemInput], prefix_idx: int = 0) -> list[WorkItem]:
+    def _to_work_items(
+        self,
+        raw_items: list[WorkItemInput],
+        prefix_idx: int = 0,
+        existing_ids: set[str] | None = None,
+    ) -> list[WorkItem]:
+        seen = set(existing_ids) if existing_ids else set()
         out: list[WorkItem] = []
         for idx, item in enumerate(raw_items):
             item_id = (item.id or "").strip() or new_id(f"itm{prefix_idx + idx}")
+            while item_id in seen:
+                item_id = new_id("itm")
+            seen.add(item_id)
             out.append(WorkItem(id=item_id, text=item.text, label=item.label, metadata=item.metadata))
         return out
 
@@ -446,6 +529,9 @@ class Coordinator:
                 job.completed_at = utc_now()
                 self.job_completion_events[job_id].set()
 
+            self.store.save_job(job, len(self.job_order))
+            self.store.save_items(job_id, list(enumerate(work_items)))
+
             self._record_event(
                 "job_created",
                 f"Job '{job.name}' created ({job.mode.value}, {len(work_items)} items)",
@@ -466,15 +552,18 @@ class Coordinator:
             if job.stream_closed:
                 raise ValueError(f"Job '{job_id}' stream is already closed")
 
-            new_items = self._to_work_items(items_in, prefix_idx=job.total_items)
+            base_seq = job.total_items
             item_map = self.job_items[job_id]
+            new_items = self._to_work_items(items_in, prefix_idx=base_seq, existing_ids=set(item_map.keys()))
             pending_q = self.job_pending_queues[job_id]
+            saved_pairs: list[tuple[int, WorkItem]] = []
             added = 0
-            for it in new_items:
+            for idx, it in enumerate(new_items):
                 if it.id in item_map:
                     it.id = new_id("itm")
                 item_map[it.id] = it
                 pending_q.append(it.id)
+                saved_pairs.append((base_seq + idx, it))
                 added += 1
 
             job.total_items += added
@@ -484,6 +573,9 @@ class Coordinator:
                 job.status = JobStatus.STREAMING if job.mode == JobMode.STREAM else JobStatus.RUNNING
                 job.completed_at = None
                 self.job_completion_events[job_id].clear()
+
+            self.store.save_items(job_id, saved_pairs)
+            self.store.save_job(job, self.job_order.index(job_id) + 1)
 
             self._record_event(
                 "stream_items_appended",
@@ -504,13 +596,14 @@ class Coordinator:
                 raise KeyError(f"Job '{job_id}' not found")
             job.stream_closed = True
             self._check_job_completed_locked(job_id)
+            self.store.save_job(job, self.job_order.index(job_id) + 1)
             self._record_event("stream_closed", f"Closed input stream for '{job.name}'")
             serialized = self._serialize_job(job)
 
         await self.broadcast_dashboard("job_updated")
         return serialized
 
-    # --- Dynamic Chunk Pooling & Results ---
+    # --- Dynamic Chunk Pooling, Speculative Backup & Results ---
 
     def _active_worker_count_locked(self) -> int:
         return sum(1 for w in self.workers.values() if w.active_attempt_id is not None)
@@ -522,6 +615,30 @@ class Coordinator:
                 continue
             if self.job_retry_queues[jid] or self.job_pending_queues[jid]:
                 return job
+        return None
+
+    def _pick_speculative_chunk_locked(self, worker_id: str) -> Chunk | None:
+        if self.cluster.max_active_workers is not None:
+            return None
+        now = utc_now()
+        min_age = self.cluster.speculative_after_s
+        for jid in self.job_order:
+            job = self.jobs[jid]
+            if job.status not in (JobStatus.RUNNING, JobStatus.STREAMING):
+                continue
+            if self.job_retry_queues[jid] or self.job_pending_queues[jid]:
+                continue
+            for chunk in self.chunks.values():
+                if chunk.job_id != jid or chunk.status != ChunkStatus.IN_FLIGHT:
+                    continue
+                if len(chunk.in_flight_attempt_ids) >= 2:
+                    continue
+                if worker_id in chunk.assigned_worker_ids:
+                    continue
+                primary_id = chunk.in_flight_attempt_ids[0] if chunk.in_flight_attempt_ids else None
+                primary = self.attempts.get(primary_id) if primary_id else None
+                if primary and (now - primary.assigned_at).total_seconds() >= min_age:
+                    return chunk
         return None
 
     async def wake_idle_workers(self) -> None:
@@ -540,26 +657,28 @@ class Coordinator:
 
         async with self._lock:
             worker = self.workers.get(worker_id)
-            if not worker or worker.status != WorkerStatus.READY or worker.active_attempt_id is not None:
+            if not worker:
+                return False
+            if worker.status == WorkerStatus.DISCONNECTED and worker_id in self.worker_sockets:
+                if self.cluster.model and worker.model_loaded_id == self.cluster.model.model_id:
+                    worker.status = WorkerStatus.READY
+            if worker.status != WorkerStatus.READY or worker.active_attempt_id is not None:
                 return False
             if not self.cluster.model or worker.model_loaded_id != self.cluster.model.model_id:
                 return False
 
-            # Respect single-worker benchmark throttle if active
             if (
                 self.cluster.max_active_workers is not None
                 and self._active_worker_count_locked() >= self.cluster.max_active_workers
             ):
                 no_work_msg = {"type": "no_work", "retryAfterMs": 1000, "reason": "worker_limit"}
             else:
+                chunk: Chunk | None = None
+                is_speculative = False
                 job = self._pick_assignable_job_locked()
-                if not job:
-                    no_work_msg = {"type": "no_work", "retryAfterMs": 1500}
-                else:
+                if job:
                     retry_q = self.job_retry_queues[job.job_id]
                     pending_q = self.job_pending_queues[job.job_id]
-
-                    chunk: Chunk | None = None
                     if retry_q:
                         cid = retry_q.popleft()
                         chunk = self.chunks[cid]
@@ -570,39 +689,60 @@ class Coordinator:
                             item_ids.append(pending_q.popleft())
                         chunk = Chunk(chunk_id=new_id("chk"), job_id=job.job_id, item_ids=item_ids)
                         self.chunks[chunk.chunk_id] = chunk
+                else:
+                    spec_chunk = self._pick_speculative_chunk_locked(worker_id)
+                    if spec_chunk:
+                        chunk = spec_chunk
+                        job = self.jobs[spec_chunk.job_id]
+                        is_speculative = True
 
-                    if chunk:
-                        attempt = Attempt(
-                            attempt_id=new_id("att"),
-                            chunk_id=chunk.chunk_id,
-                            job_id=job.job_id,
-                            worker_id=worker_id,
-                        )
-                        self.attempts[attempt.attempt_id] = attempt
-                        chunk.status = ChunkStatus.IN_FLIGHT
+                if chunk and job:
+                    attempt = Attempt(
+                        attempt_id=new_id("att"),
+                        chunk_id=chunk.chunk_id,
+                        job_id=job.job_id,
+                        worker_id=worker_id,
+                        is_speculative=is_speculative,
+                    )
+                    self.attempts[attempt.attempt_id] = attempt
+                    chunk.status = ChunkStatus.IN_FLIGHT
+                    if not chunk.active_attempt_id:
                         chunk.active_attempt_id = attempt.attempt_id
-                        worker.status = WorkerStatus.INFERRING
-                        worker.active_chunk_id = chunk.chunk_id
-                        worker.active_attempt_id = attempt.attempt_id
-                        worker.last_seen_at = utc_now()
+                    chunk.in_flight_attempt_ids.append(attempt.attempt_id)
+                    if worker_id not in chunk.assigned_worker_ids:
+                        chunk.assigned_worker_ids.append(worker_id)
 
-                        items_payload = [
-                            {"id": iid, "text": self.job_items[job.job_id][iid].text}
-                            for iid in chunk.item_ids
-                        ]
-                        assignment_msg = {
-                            "type": "assign_chunk",
-                            "jobId": job.job_id,
-                            "chunkId": chunk.chunk_id,
-                            "attemptId": attempt.attempt_id,
-                            "retryCount": chunk.retry_count,
-                            "items": items_payload,
-                        }
+                    worker.status = WorkerStatus.INFERRING
+                    worker.active_chunk_id = chunk.chunk_id
+                    worker.active_attempt_id = attempt.attempt_id
+                    worker.last_seen_at = utc_now()
+
+                    if is_speculative:
+                        self._record_event(
+                            "speculative_assigned",
+                            f"Assigned backup attempt for {chunk.chunk_id} to {worker.display_name}",
+                            {"job_id": job.job_id, "chunk_id": chunk.chunk_id},
+                        )
+
+                    items_payload = [
+                        {"id": iid, "text": self.job_items[job.job_id][iid].text}
+                        for iid in chunk.item_ids
+                    ]
+                    assignment_msg = {
+                        "type": "assign_chunk",
+                        "jobId": job.job_id,
+                        "chunkId": chunk.chunk_id,
+                        "attemptId": attempt.attempt_id,
+                        "retryCount": chunk.retry_count,
+                        "isSpeculative": is_speculative,
+                        "items": items_payload,
+                    }
+                else:
+                    no_work_msg = {"type": "no_work", "retryAfterMs": 1500}
 
         if assignment_msg:
             sent = await self._send_worker(worker_id, assignment_msg)
             if not sent:
-                # Immediately requeue if socket died right before send
                 async with self._lock:
                     self._fail_attempt_locked(
                         assignment_msg["attemptId"],
@@ -626,6 +766,7 @@ class Coordinator:
 
         accepted = False
         reason: str | None = None
+        cancelled_peers: list[tuple[str, str]] = []
 
         async with self._lock:
             now = utc_now()
@@ -638,20 +779,49 @@ class Coordinator:
                 reason = "unknown_ids"
             elif attempt.worker_id != worker_id:
                 reason = "worker_mismatch"
-            elif attempt.status != AttemptStatus.IN_FLIGHT or chunk.active_attempt_id != attempt_id:
+            elif chunk.status == ChunkStatus.COMPLETED:
+                reason = "already_completed"
+                if attempt.status == AttemptStatus.IN_FLIGHT:
+                    attempt.status = AttemptStatus.CANCELLED
+                    attempt.finished_at = now
+                if worker and worker.active_attempt_id == attempt_id:
+                    worker.active_attempt_id = None
+                    worker.active_chunk_id = None
+                    if worker.status == WorkerStatus.INFERRING:
+                        worker.status = WorkerStatus.READY
+            elif attempt.status != AttemptStatus.IN_FLIGHT or attempt_id not in chunk.in_flight_attempt_ids:
                 reason = "stale_attempt"
             else:
                 accepted = True
                 attempt.status = AttemptStatus.COMPLETED
                 attempt.finished_at = now
                 chunk.status = ChunkStatus.COMPLETED
+                chunk.active_attempt_id = attempt_id
                 chunk.completed_at = now
+
+                # Cancel any sibling speculative/backup attempts on the same chunk
+                for other_aid in list(chunk.in_flight_attempt_ids):
+                    if other_aid == attempt_id:
+                        continue
+                    other_att = self.attempts.get(other_aid)
+                    if other_att and other_att.status == AttemptStatus.IN_FLIGHT:
+                        other_att.status = AttemptStatus.CANCELLED
+                        other_att.finished_at = now
+                        other_w = self.workers.get(other_att.worker_id)
+                        if other_w and other_w.active_attempt_id == other_aid:
+                            other_w.active_attempt_id = None
+                            other_w.active_chunk_id = None
+                            if other_w.status == WorkerStatus.INFERRING:
+                                other_w.status = WorkerStatus.READY
+                            cancelled_peers.append((other_w.worker_id, other_aid))
+                chunk.in_flight_attempt_ids.clear()
 
                 results_map = self.job_results[job_id]
                 items_map = self.job_items[job_id]
 
                 pred_by_id = {str(p.get("itemId")): p for p in predictions if p.get("itemId")}
                 newly_completed = 0
+                new_preds: list[ItemPrediction] = []
                 for iid in chunk.item_ids:
                     if iid in results_map:
                         continue
@@ -665,7 +835,7 @@ class Coordinator:
                         if is_correct:
                             job.correct_items += 1
 
-                    results_map[iid] = ItemPrediction(
+                    pred_obj = ItemPrediction(
                         item_id=iid,
                         predicted_label=predicted_label,
                         raw_output=raw_p.get("raw"),
@@ -677,10 +847,15 @@ class Coordinator:
                         chunk_id=chunk_id,
                         attempt_id=attempt_id,
                     )
+                    results_map[iid] = pred_obj
+                    new_preds.append(pred_obj)
                     newly_completed += 1
 
                 job.completed_items += newly_completed
                 self._check_job_completed_locked(job_id)
+
+                self.store.save_results(job_id, new_preds)
+                self.store.save_job(job, self.job_order.index(job_id) + 1)
 
                 if worker:
                     worker.active_attempt_id = None
@@ -710,6 +885,13 @@ class Coordinator:
                 "reason": reason,
             },
         )
+        for peer_wid, peer_aid in cancelled_peers:
+            await self._send_worker(
+                peer_wid,
+                {"type": "cancel_attempt", "attemptId": peer_aid, "reason": "completed_by_peer"},
+            )
+            await self.assign_next_chunk(peer_wid)
+
         await self.broadcast_dashboard("chunk_completed" if accepted else "stale_attempt_rejected")
         if accepted:
             await self.assign_next_chunk(worker_id)
@@ -752,19 +934,27 @@ class Coordinator:
                 job.failed_attempts += 1
 
         chunk = self.chunks.get(att.chunk_id)
-        if chunk and chunk.active_attempt_id == attempt_id and chunk.status == ChunkStatus.IN_FLIGHT:
-            chunk.status = ChunkStatus.PENDING
-            chunk.active_attempt_id = None
-            chunk.retry_count += 1
-            self.job_retry_queues[chunk.job_id].append(chunk.chunk_id)
-            if job:
-                job.requeued_chunks += 1
-            self._record_event(
-                "chunk_requeued",
-                f"Requeued chunk {chunk.chunk_id} (retry #{chunk.retry_count}): {reason}",
-                {"job_id": chunk.job_id, "chunk_id": chunk.chunk_id},
-            )
-            return True
+        if chunk and chunk.status == ChunkStatus.IN_FLIGHT:
+            if attempt_id in chunk.in_flight_attempt_ids:
+                chunk.in_flight_attempt_ids.remove(attempt_id)
+            if chunk.active_attempt_id == attempt_id:
+                chunk.active_attempt_id = chunk.in_flight_attempt_ids[0] if chunk.in_flight_attempt_ids else None
+
+            # Only requeue if no sibling speculative attempt is still running
+            if not chunk.in_flight_attempt_ids:
+                chunk.status = ChunkStatus.PENDING
+                chunk.active_attempt_id = None
+                chunk.retry_count += 1
+                self.job_retry_queues[chunk.job_id].append(chunk.chunk_id)
+                if job:
+                    job.requeued_chunks += 1
+                    self.store.save_job(job, self.job_order.index(job.job_id) + 1)
+                self._record_event(
+                    "chunk_requeued",
+                    f"Requeued chunk {chunk.chunk_id} (retry #{chunk.retry_count}): {reason}",
+                    {"job_id": chunk.job_id, "chunk_id": chunk.chunk_id},
+                )
+                return True
         return False
 
     def _check_job_completed_locked(self, job_id: str) -> None:
@@ -851,6 +1041,8 @@ class Coordinator:
             status="running",
         )
         self.benchmarks[report.benchmark_id] = report
+        bmk_seq = len(self.benchmarks)
+        self.store.save_benchmark(report, bmk_seq)
         await self.broadcast_dashboard("benchmark_started")
 
         try:
@@ -925,6 +1117,7 @@ class Coordinator:
         finally:
             async with self._lock:
                 self.cluster.max_active_workers = None
+            self.store.save_benchmark(report, bmk_seq)
 
         await self.broadcast_dashboard("benchmark_finished")
         return report
