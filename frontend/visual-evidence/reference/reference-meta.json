@@ -1,0 +1,95 @@
+{
+  "viewport": "1440x900",
+  "dpr": 1,
+  "reducedMotion": "reduce",
+  "items": {
+    "hero-b-desktop": {
+      "width": 1182,
+      "height": 801
+    },
+    "dash-desktop": {
+      "width": 1182,
+      "height": 1213
+    },
+    "topology-dash-default": {
+      "width": 559,
+      "height": 377
+    },
+    "spec-01-buttons-states": {
+      "width": 788,
+      "height": 459
+    },
+    "spec-02-buttons-light-surface": {
+      "width": 393,
+      "height": 459
+    },
+    "spec-03-navigation-sliding-indicator": {
+      "width": 591,
+      "height": 214
+    },
+    "spec-04-tabs-roving-tabindex": {
+      "width": 591,
+      "height": 214
+    },
+    "spec-05-tooltips": {
+      "width": 393,
+      "height": 294
+    },
+    "spec-06-select-slider-toggle": {
+      "width": 393,
+      "height": 294
+    },
+    "spec-07-input-error": {
+      "width": 393,
+      "height": 294
+    },
+    "spec-08-status-markers": {
+      "width": 492,
+      "height": 506
+    },
+    "spec-09-worker-node-glyphs-state-backend": {
+      "width": 689,
+      "height": 506
+    },
+    "spec-10-metric-readouts": {
+      "width": 689,
+      "height": 430
+    },
+    "spec-11-progress-indicators": {
+      "width": 492,
+      "height": 430
+    },
+    "spec-12-data-table-sortable": {
+      "width": 689,
+      "height": 425
+    },
+    "spec-13-chunk-grid": {
+      "width": 492,
+      "height": 425
+    },
+    "spec-14-event-log-rows": {
+      "width": 689,
+      "height": 409
+    },
+    "spec-15-chart-frame": {
+      "width": 492,
+      "height": 409
+    },
+    "spec-16-command-palette": {
+      "width": 591,
+      "height": 177
+    },
+    "spec-17-provenance-labels-shape-text": {
+      "width": 591,
+      "height": 177
+    },
+    "hero-b-mobile390": {
+      "width": 390,
+      "height": 1226
+    },
+    "dash-mobile390": {
+      "width": 390,
+      "height": 2186
+    }
+  }
+}

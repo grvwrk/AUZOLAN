@@ -1,0 +1,147 @@
+{
+ "viewportWidth": 1400,
+ "gridWidthTarget": 1184,
+ "gridWidthActual": 1184,
+ "rows": [
+  {
+   "spec": "buttons-states",
+   "impl": "788x460",
+   "ref": "788x460",
+   "comparedRegion": "788x460",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 1182,
+   "comparedPixels": 362480,
+   "sizeMatch": true
+  },
+  {
+   "spec": "buttons-light",
+   "impl": "394x460",
+   "ref": "394x460",
+   "comparedRegion": "394x460",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 926,
+   "comparedPixels": 181240,
+   "sizeMatch": true
+  },
+  {
+   "spec": "navigation",
+   "impl": "591x215",
+   "ref": "591x215",
+   "comparedRegion": "591x215",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 1038,
+   "comparedPixels": 127065,
+   "sizeMatch": true
+  },
+  {
+   "spec": "tabs",
+   "impl": "591x215",
+   "ref": "591x215",
+   "comparedRegion": "591x215",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 590,
+   "comparedPixels": 127065,
+   "sizeMatch": true
+  },
+  {
+   "spec": "tooltips",
+   "impl": "394x295",
+   "ref": "394x295",
+   "comparedRegion": "394x294",
+   "referenceTopOffsetPx": 1,
+   "differingPixels": 2770,
+   "comparedPixels": 115836,
+   "sizeMatch": true
+  },
+  {
+   "spec": "select-slider-toggle",
+   "impl": "394x295",
+   "ref": "394x295",
+   "comparedRegion": "394x294",
+   "referenceTopOffsetPx": 1,
+   "differingPixels": 2723,
+   "comparedPixels": 115836,
+   "sizeMatch": true
+  },
+  {
+   "spec": "input-error",
+   "impl": "394x295",
+   "ref": "394x295",
+   "comparedRegion": "394x294",
+   "referenceTopOffsetPx": 1,
+   "differingPixels": 1875,
+   "comparedPixels": 115836,
+   "sizeMatch": true
+  },
+  {
+   "spec": "status-markers",
+   "impl": "492x507",
+   "ref": "492x507",
+   "comparedRegion": "492x506",
+   "referenceTopOffsetPx": 1,
+   "differingPixels": 2293,
+   "comparedPixels": 248952,
+   "sizeMatch": true
+  },
+  {
+   "spec": "worker-node-glyphs",
+   "impl": "690x507",
+   "ref": "690x507",
+   "comparedRegion": "690x506",
+   "referenceTopOffsetPx": 1,
+   "differingPixels": 681,
+   "comparedPixels": 349140,
+   "sizeMatch": true
+  },
+  {
+   "spec": "metric-readouts",
+   "impl": "690x431",
+   "ref": "690x432",
+   "comparedRegion": "690x431",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 6510,
+   "comparedPixels": 297390,
+   "sizeMatch": false
+  },
+  {
+   "spec": "progress",
+   "impl": "492x431",
+   "ref": "492x432",
+   "comparedRegion": "492x431",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 3434,
+   "comparedPixels": 212052,
+   "sizeMatch": false
+  },
+  {
+   "spec": "data-table",
+   "impl": "690x426",
+   "ref": "690x425",
+   "comparedRegion": "690x425",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 16501,
+   "comparedPixels": 293250,
+   "sizeMatch": false
+  },
+  {
+   "spec": "chunk-grid",
+   "impl": "492x426",
+   "ref": "492x425",
+   "comparedRegion": "492x425",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 6142,
+   "comparedPixels": 209100,
+   "sizeMatch": false
+  },
+  {
+   "spec": "event-log",
+   "impl": "690x300",
+   "ref": "690x410",
+   "comparedRegion": "690x300",
+   "referenceTopOffsetPx": 0,
+   "differingPixels": 10574,
+   "comparedPixels": 207000,
+   "sizeMatch": false
+  }
+ ]
+}

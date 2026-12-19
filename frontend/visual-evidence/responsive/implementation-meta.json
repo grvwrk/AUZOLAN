@@ -1,0 +1,483 @@
+{
+ "console": [
+  {
+   "path": "/",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/design-system",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/settings",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/models",
+   "w": 360,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/models",
+   "w": 360,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/design-system",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/settings",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/models",
+   "w": 768,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/models",
+   "w": 768,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/design-system",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/settings",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/models",
+   "w": 1024,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/models",
+   "w": 1024,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/design-system",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/design-system",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/settings",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/settings",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/models",
+   "w": 1440,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/models",
+   "w": 1440,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 1182,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 1182,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 1182,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/",
+   "w": 390,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/",
+   "w": 390,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:5199/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  }
+ ],
+ "overflow": [],
+ "shots": {
+  "landing-360": {
+   "w": 360
+  },
+  "command-live-offline-360": {
+   "w": 360
+  },
+  "command-demo-360": {
+   "w": 360
+  },
+  "design-system-360": {
+   "w": 360
+  },
+  "settings-360": {
+   "w": 360
+  },
+  "models-devstate-360": {
+   "w": 360
+  },
+  "landing-768": {
+   "w": 768
+  },
+  "command-live-offline-768": {
+   "w": 768
+  },
+  "command-demo-768": {
+   "w": 768
+  },
+  "design-system-768": {
+   "w": 768
+  },
+  "settings-768": {
+   "w": 768
+  },
+  "models-devstate-768": {
+   "w": 768
+  },
+  "landing-1024": {
+   "w": 1024
+  },
+  "command-live-offline-1024": {
+   "w": 1024
+  },
+  "command-demo-1024": {
+   "w": 1024
+  },
+  "design-system-1024": {
+   "w": 1024
+  },
+  "settings-1024": {
+   "w": 1024
+  },
+  "models-devstate-1024": {
+   "w": 1024
+  },
+  "landing-1440": {
+   "w": 1440
+  },
+  "command-live-offline-1440": {
+   "w": 1440
+  },
+  "command-demo-1440": {
+   "w": 1440
+  },
+  "design-system-1440": {
+   "w": 1440
+  },
+  "settings-1440": {
+   "w": 1440
+  },
+  "models-devstate-1440": {
+   "w": 1440
+  },
+  "hero-b-desktop": {
+   "w": 1182,
+   "bb": {
+    "w": 1182,
+    "h": 801
+   }
+  },
+  "hero-b-mobile390": {
+   "w": 390,
+   "bb": {
+    "w": 390,
+    "h": 1226
+   }
+  }
+ }
+}

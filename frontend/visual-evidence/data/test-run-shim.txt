@@ -1,0 +1,86 @@
+▶ authentication state
+  ✔ keeps the PIN in memory, flags presence, and clears completely (0.702969ms)
+  ✔ never writes the PIN to the auth store state (1.20939ms)
+  ✔ does not persist by default (remember is opt-in) (0.17316ms)
+  ✔ works when sessionStorage is unavailable (memory only) (0.195067ms)
+✔ authentication state (2.951657ms)
+▶ status mapping
+  ✔ maps every backend worker status to a glyph state (0.129976ms)
+✔ status mapping (0.197988ms)
+▶ backend config
+  ✔ validates origins and derives ws URLs matching the page scheme (0.299861ms)
+✔ backend config (0.486165ms)
+▶ core components (server render)
+  ✔ Glyph renders every state as an aria-hidden svg with a shape (6.658139ms)
+  ✔ Button exposes loading as aria-busy and honours disabled (0.547605ms)
+  ✔ Tabs render a roving tabindex and hide inactive panels (1.118867ms)
+  ✔ Switch exposes role=switch and aria-checked (0.292144ms)
+  ✔ Dialog renders nothing when closed and is modal when open (0.356338ms)
+  ✔ Provenance renders its kind class (0.14716ms)
+✔ core components (server render) (9.849215ms)
+▶ Topology
+  ✔ draws a coordinator, one line and one labelled node per worker (1.043362ms)
+  ✔ is interactive only when a selection handler is provided (0.752539ms)
+  ✔ matches the lab geometry for ten workers (first inner node) (0.625361ms)
+  ✔ constellation layout is seeded and reproducible (4.879841ms)
+✔ Topology (7.549891ms)
+▶ routing and app initialisation
+  ✔ selects routes and falls back (0.837476ms)
+  ✔ renders every product route (32.537908ms)
+  ✔ does not render unsupported controls (no cancel/reset/deploy buttons) (11.152594ms)
+  ✔ later modules are labelled as development states (2.495076ms)
+  ✔ shows the persistent DEMO indicator only in simulation mode (10.105008ms)
+  ✔ shows an unreachable-coordinator state instead of fabricated data in live mode (1.496063ms)
+✔ routing and app initialisation (58.908431ms)
+▶ live / simulation isolation
+  ✔ live mode shows real frames and reports offline (never simulated data) when the backend is down (12.374185ms)
+  ✔ live frames update the view (1.030455ms)
+  ✔ switching to simulation closes the live socket and ignores late live frames (2.620877ms)
+  ✔ bumps the epoch on every switch and discards stale gateway notifications (0.713273ms)
+  ✔ simulation makes no network requests and opens no sockets (1.269435ms)
+  ✔ returning to live opens exactly one new socket and never reuses simulation state (0.633731ms)
+  ✔ dispose() closes everything (0.232955ms)
+✔ live / simulation isolation (19.7357ms)
+▶ services/websocket/DashboardSocket
+  ✔ computes bounded exponential backoff (2.295919ms)
+  ✔ connect() is idempotent (StrictMode double invocation opens one socket) (0.397443ms)
+  ✔ delivers valid frames and counts malformed ones without crashing (0.660543ms)
+  ✔ reconnects with backoff after a drop and resets the attempt counter once open (299.985289ms)
+  ✔ disconnect() closes the socket, cancels retries and ignores stale callbacks (251.056762ms)
+  ✔ closes the live socket on disconnect and detaches handlers (0.393691ms)
+  ✔ sends the application keepalive only while open (131.404343ms)
+✔ services/websocket/DashboardSocket (687.663909ms)
+▶ services/api/http
+  ✔ returns parsed data on success and builds URLs from the configured origin (18.720816ms)
+  ✔ sends the PIN header only when auth is requested and never in the URL (0.70398ms)
+  ✔ maps 401 to an auth error and notifies once (0.328962ms)
+  ✔ maps other HTTP errors, using FastAPI detail strings and validation arrays (0.382346ms)
+  ✔ reports malformed JSON and malformed shapes without throwing (0.409927ms)
+  ✔ reports an unavailable backend as a network error (0.143102ms)
+  ✔ times out and supports caller cancellation (21.367834ms)
+  ✔ exposes no mutating endpoint wrappers in Phase 02B (1.057949ms)
+✔ services/api/http (44.022761ms)
+▶ simulation determinism
+  ✔ produces identical results for identical inputs (2.545959ms)
+  ✔ matches the Phase 01 lab anchors: W05 silent and disconnected at the default tick (0.276547ms)
+  ✔ never mutates module state between runs (no hidden randomness) (1.70704ms)
+  ✔ gateway views are reproducible and reset is predictable (1.227837ms)
+  ✔ is labelled simulated and offers no live join data (0.177339ms)
+  ✔ playback uses the injected timer and stops cleanly (0.785729ms)
+✔ simulation determinism (7.499432ms)
+▶ adapters/validate
+  ✔ parses a well-formed snapshot (0.89397ms)
+  ✔ drops workers with an unknown status instead of guessing a state (1.676918ms)
+  ✔ tolerates unknown extra keys and missing optional fields (0.25742ms)
+  ✔ rejects non-objects and snapshots without a cluster (0.110037ms)
+  ✔ parses health and rejects malformed health (0.141573ms)
+  ✔ parses dashboard frames and rejects malformed ones (0.207366ms)
+✔ adapters/validate (4.061905ms)
+ℹ tests 56
+ℹ suites 11
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1167.120093

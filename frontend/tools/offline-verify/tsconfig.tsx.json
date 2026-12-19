@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": [], "rootDir": "../..", "jsx": "preserve" },
+  "include": ["../../src/**/*.ts", "../../src/**/*.tsx", "./react-shim.d.ts"],
+  "exclude": ["../../src/tests/**"]
+}

@@ -1,0 +1,142 @@
+[
+ {
+  "name": "tabs: ArrowRight moves selection+focus",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "tabs: End selects last",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "tabs: Home selects first",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "tooltip shows on focus",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "tooltip dismissed by Escape",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "input shows error for invalid value",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "input error clears for valid value",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "table sort toggles aria-sort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "chunk grid arrow keys move focus by a row",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "progress advances",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "keyboard focus on a nav link/control shows an outline or ring",
+  "pass": true,
+  "detail": "{\"tag\":\"A\",\"cls\":\"tlink\",\"outline\":\"solid 2px\",\"shadow\":\"none\"}"
+ },
+ {
+  "name": "reduced motion: html[data-motion=paused]",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "live mode shows backend-unreachable state, not fabricated workers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "live mode: boot issues a single /api/health request (no duplicate gateways under production render)",
+  "pass": true,
+  "detail": "requests to /api: 1"
+ },
+ {
+  "name": "demo mode: DEMO indicator visible",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "demo mode: ten workers drawn",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "demo mode: playback advances the tick",
+  "pass": true,
+  "detail": "t=21"
+ },
+ {
+  "name": "demo mode: reset returns to t=19",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "demo mode: no network requests while simulating",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "switching back to live removes simulated workers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "settings: invalid origin rejected with message and disabled save",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "settings: PIN input is cleared after submit",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "settings: PIN not present in the rendered HTML",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "settings: unreachable backend does not mark the PIN as verified",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "PIN is not persisted to local or session storage by default",
+  "pass": true,
+  "detail": "{\"l\":[],\"s\":[]}"
+ },
+ {
+  "name": "unknown route shows not-found with a way back",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "skip link / first tab stop is reachable on landing",
+  "pass": true,
+  "detail": "first focus: Open the command center →"
+ },
+ {
+  "name": "Inter font files load from /fonts/inter",
+  "pass": true,
+  "detail": "Inter 400, Inter 600"
+ }
+]
