@@ -1,0 +1,46 @@
+/* App-level additions for Phase 02B. Everything here is NEW (not ported from Phase 01) and uses
+   Phase 01 tokens only. Ported rules live in base/components/landing/shell.css. */
+html,body{margin:0;background:var(--c-carbon);color:var(--c-porcelain);font-family:var(--f-body, Inter, system-ui, sans-serif)}
+#root{min-height:100vh}
+.skip{position:absolute;left:-999px;top:0;background:var(--c-porcelain);color:var(--c-ink);padding:8px 12px;z-index:100}
+.skip:focus{left:8px;top:8px}
+.app-shell{min-height:100vh;background:var(--c-carbon)}
+.app-shell .dash{min-height:100vh}
+.dash-nav .navlink{display:flex;justify-content:space-between;color:inherit;text-decoration:none}
+.dash-nav .grp{font:500 .625rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-titanium);padding:14px 12px 4px}
+.conn{display:inline-flex;gap:8px;align-items:center;font:500 .6875rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.demo-bar{position:sticky;top:0;z-index:5}
+.page{padding:var(--s-5) var(--s-5) var(--s-7);display:grid;gap:var(--s-5);align-content:start}
+.sec-h h1{font:600 clamp(1.5rem,3.4cqw,2.25rem)/1.1 var(--f-display);letter-spacing:-.02em;margin:4px 0 6px}
+.sec-h p{color:var(--c-titanium);max-width:62ch;margin:0}
+.devstate{border:1px dashed var(--c-rule-2);padding:var(--s-4);display:grid;gap:8px;background:var(--c-graphite)}
+.devstate h2{font:600 1rem var(--f-display);margin:0}
+.devstate ul{margin:0;padding-left:1.1em;color:var(--c-titanium);font-size:.875rem;line-height:1.6}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:.875rem}
+.kv dt{color:var(--c-titanium);font:500 .6875rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.fld{display:grid;gap:6px;max-width:460px}
+.fld label{font:500 .6875rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-titanium)}
+.row-btn{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fb-box{border:1px solid var(--c-rule-2);padding:var(--s-4);display:grid;gap:8px;justify-items:start}
+.fb-t{margin:0;font-weight:600;display:flex;gap:8px;align-items:center}
+.fb-d{margin:0;color:var(--c-titanium);font-size:.875rem}
+.fb-row{display:flex;gap:10px;align-items:center;color:var(--c-titanium);margin:0}
+.st-failure-box{border-color:var(--st-failure)}
+.skel{display:grid;gap:8px}.skel i{display:block;height:10px;background:var(--c-graphite-2)}
+.toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:60;max-width:min(360px,calc(100vw - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;background:var(--c-graphite-2);border:1px solid var(--c-rule-2);padding:10px 12px;font-size:.875rem}
+.dlg-scrim{position:fixed;inset:0;background:rgba(8,9,11,.72);display:grid;place-items:center;z-index:70;padding:16px}
+.dlg{background:var(--c-graphite);border:1px solid var(--c-rule-2);padding:var(--s-5);max-width:480px;width:100%;display:grid;gap:12px}
+.dlg h2{margin:0;font:600 1.125rem var(--f-display)}
+.topo-wrap{width:100%}
+.topo-wrap svg{width:100%;height:auto;display:block}
+.tbl-wrap{overflow-x:auto}
+.land-nav{display:flex;gap:var(--s-4);flex-wrap:wrap;padding:var(--s-3) var(--s-5);background:var(--c-carbon);border-top:1px solid var(--c-rule)}
+.land-nav a{color:var(--c-porcelain);font:500 .75rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.dash-nav a.logo{justify-content:flex-start;border-left:0;color:inherit}
+.dash-nav .foot a.foot-link{display:inline;padding:0;border:0;font:inherit;color:inherit;text-decoration:underline;background:none}
+.vp>.dash{min-height:100vh}
+.topo-wrap{max-width:640px} /* keeps the topology at the lab panel scale (lab: 7/12 column) */
