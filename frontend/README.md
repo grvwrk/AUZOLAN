@@ -74,3 +74,11 @@ Phase 02B — Application Foundation completed.
 The Command Center currently provides foundational live monitoring. Remaining product modules, complete dashboard implementation and final visual fidelity validation are scheduled for subsequent development phases.
 
 All frontend development remains isolated from the `main` branch until integration review.
+
+## Phase 02C: Command Center
+
+`/command` now shows live cluster intelligence from the coordinator's dashboard WebSocket: overview metrics, an interactive swarm topology, a worker inspector and table (shared selection), a read-only workload overview, a session event stream, session-derived charts and device onboarding (coordinator QR and join URL). Missing data is shown as an em dash, never as zero. Demo mode is a deterministic, clearly labelled simulation with its own state and no network access.
+
+Phase 02C results come from substitute tooling in this build environment (no network): the official `npm install`, typecheck, Vitest, build and dev runs and a real coordinator were not executed. Please run them locally and see `docs/PHASE_02C_TEST_REPORT.md`, `docs/PHASE_02C_IMPLEMENTATION_REPORT.md`, `docs/COMMAND_CENTER_ARCHITECTURE.md`, `docs/METRIC_CAPABILITY_MATRIX.md`, `docs/LIVE_TELEMETRY_MAPPING.md` and `docs/KNOWN_ISSUES.md`.
+
+Worker onboarding: the join URL and QR are whatever the coordinator returns, built from the request Host header. Open the dashboard through an address your phone can reach, or use direct-origin mode in Settings; `localhost` never works from a phone.

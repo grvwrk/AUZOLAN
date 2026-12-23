@@ -22,3 +22,20 @@ Severity: **B** blocks real use until resolved/confirmed, **H** high, **M** medi
 | K-16 | L | Settings keeps `auzolan_backend_origin` in localStorage | Non-secret (an origin); remove if undesired |
 | K-17 | L | `tools/offline-verify/*` are verification aids, not product code | Delete after a real `npm install` works |
 | K-18 | L | Pre-existing `Auzolan-Phase-01/tools/__pycache__` file exists in the supplied repo | It is part of the 02A baseline and unchanged |
+
+## Phase 02C update
+Status changes: **K-1** closed by the brief (retain the rendered Phase 01 serif headline; no change made). **K-2** refined, see `LIVE_TELEMETRY_MAPPING.md`: via the proxy at `127.0.0.1:5173` the coordinator substitutes its LAN IP and port; at any other dashboard host the join URL carries the dashboard host and port. The UI flags loopback and dev-server-port join URLs and never rewrites them; not exercised against a real coordinator. **K-6** still open: the live path ran only against fakes and a Playwright mock in 02C, though the user's own 02B run against the real coordinator succeeded. **K-13** unchanged (worker page link still not in nav).
+
+| ID | Sev | Issue | Detail |
+|---|---|---|---|
+| K-15 | B | **Toolchain not run in 02C** | `npm install/typecheck/test/build/dev` and the real coordinator were not available. Results are from substitutes (esbuild, node:test with a Vitest shim, weak React types, Playwright). Please re-run locally; see `PHASE_02C_TEST_REPORT.md` |
+| K-16 | M | Worker "last contact" is not live | Heartbeats do not broadcast; `last_seen_at` only refreshes when a snapshot is sent |
+| K-17 | M | Event history is partial by nature | Coordinator log is in memory, 40 events per snapshot; events missed while disconnected cannot be recovered. History is session-only (200) |
+| K-18 | M | Charts start empty on every page load | Session-derived only, event-driven (not evenly spaced); no historical data exists to back-fill |
+| K-19 | M | Throughput is an estimate | Sum of per-worker EMA speeds; unavailable until a worker completes a chunk |
+| K-20 | L | Jobs list includes persisted jobs from earlier runs | Totals such as "Items completed" sum all listed jobs |
+| K-21 | L | Large clusters untested | Topology goes label-less above 14 workers; untested beyond about 60 |
+| K-22 | L | Demo job uses 1 tick = 1 simulated second | Needed to show a rate; labelled simulated |
+| K-23 | L | Unsupported telemetry | Per-worker CPU/GPU/memory use, latency, bandwidth, task transfer, history, job cancel: not exposed by the backend; not shown |
+| K-24 | L | `package.json` version still `0.2.0-phase02b` | Left unchanged to keep `package-lock.json` consistent without running npm |
+| K-25 | L | Screen reader pass and automated a11y audit not done | Keyboard and ARIA structure checked only |

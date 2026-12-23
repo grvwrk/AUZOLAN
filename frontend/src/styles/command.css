@@ -1,0 +1,43 @@
+/* Phase 02C Command Center. Reuses Phase 01 dashboard classes (.dgrid .dc .ovr .wpanel .tbl .log .fchip .bar .frame);
+   only layout glue and a few small additions live here. No new colours: tokens only. */
+.cc-status{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center;padding:8px var(--s-4);border-bottom:1px solid var(--rule-2)}
+.cc-banner{margin:0;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--rule-2)}
+.cc-ovr{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0;background:none;border:0;border-top:1px solid var(--rule-2);border-left:1px solid var(--rule-2)}
+.cc-ovr>div{border-right:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+.cc-ovr b small{font-size:.7rem;color:var(--c-titanium);margin-left:4px;letter-spacing:0}
+.cc-ovr .na b{color:var(--c-titanium)}
+.cc-ovr em.src{font:500 .5625rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:var(--c-titanium)}
+.cc-ovr em.src-simulated{color:var(--st-warning)}
+.cc-ovr em.src-unavailable{color:var(--c-titanium);opacity:.8}
+.note{margin:0;font-size:.75rem;line-height:1.5;color:var(--c-titanium)}
+.note code,.cc-join code{font-family:var(--f-mono);font-size:.75rem}
+.wpanel .raw{color:var(--c-titanium)}
+.cc-tools{display:flex;flex-wrap:wrap;gap:var(--s-4);align-items:flex-end}
+.cc-tools .fld{flex:1 1 220px;max-width:340px}
+.cc-tools .filters{margin:0}
+.cc-table .tbl .rowbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-edge)}
+.cc-table .tbl .rowbtn:hover{text-decoration-color:var(--c-porcelain)}
+.cc-table .tbl .rowbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cc-table .tbl tr{cursor:pointer}
+.cc-table .tbl tr.sel-row td{background:var(--c-graphite-2);box-shadow:inset 0 0 0 0 transparent}
+.cc-table .tbl tr.sel-row td:first-child{box-shadow:inset 3px 0 0 var(--c-porcelain)}
+.cc-jobs .th{display:block;padding:10px}
+.cc-jobs .sub{display:block;font:500 .6875rem var(--f-mono);color:var(--c-titanium);margin-top:2px}
+.cc-jobs td{vertical-align:top}
+.cc-jobs .bar{min-width:120px}
+.dash .cc-events .log{max-height:320px;list-style:none;margin:0;padding:0}
+.dash .cc-events .log .row{grid-template-columns:64px 52px 20px 70px minmax(0,1fr)}
+.dash .cc-events .log .pl{white-space:normal;overflow:visible}
+.cc-join{display:grid;gap:var(--s-3)}
+.cc-join .qr{margin:0;display:grid;gap:6px;justify-items:start}
+.cc-join .qr img{background:#fff;padding:8px;display:block;max-width:100%;height:auto}
+.cc-join .guide{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.8125rem;color:var(--c-titanium)}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-4)}
+.cc-chart{margin:0}
+.cc-chart svg .ax{font:500 8px var(--f-mono);fill:var(--c-titanium)}
+.cc-chart footer .lg{display:inline-flex;gap:6px;align-items:center}
+.cc-chart footer .lg i{width:10px;height:3px;display:inline-block}
+@container (max-width:900px){
+  .cc-grid .dc.w4,.cc-grid .dc.w5,.cc-grid .dc.w7,.cc-grid .dc.w8{grid-column:span 12}
+}
+.cc-ovr b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px}

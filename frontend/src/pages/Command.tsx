@@ -1,18 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Shell } from '../components/layout/Shell';
 import { Topology } from '../components/visualizations/Topology';
 import { Glyph } from '../components/ui/Glyph';
 import { Provenance, Button } from '../components/ui/primitives';
 import { ErrorState, Loading, EmptyState } from '../components/feedback/feedback';
+import { Overview } from '../components/command/Overview';
+import { Inspector } from '../components/command/Inspector';
+import { WorkerTable } from '../components/command/WorkerTable';
+import { Workload } from '../components/command/Workload';
+import { EventStream } from '../components/command/EventStream';
+import { Onboarding } from '../components/command/Onboarding';
+import { SessionCharts } from '../components/command/Charts';
 import { useStore } from '../hooks/useStore';
 import { controller, api } from '../features/connection/runtime';
-import { authStore } from '../features/authentication/auth';
+import { configStore } from '../features/connection/backendConfig';
 import { SimulationSwarmGateway } from '../features/simulation/SimulationSwarmGateway';
-import { Link } from '../app/router';
+import { deriveMetrics, isStale } from '../features/command/metrics';
+import { DEFAULT_QUERY, type TableQuery } from '../features/command/workerTable';
+import { nextSelection, resolveSelection, selectWorker, selectionStore } from '../features/command/selection';
+import { emptyView } from '../types/swarm';
+import { formatAge, formatClock } from '../features/command/events';
 
-const isLoopback = (u: string) => /\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u);
-
-function SimControls() {
+function SimControls(): ReactElement | null {
   const gw = controller.gateway();
   const [, force] = useState(0);
   const sim = gw instanceof SimulationSwarmGateway ? gw : null;
@@ -29,40 +38,89 @@ function SimControls() {
   );
 }
 
-export default function Command() {
-  const view = useStore(controller.store, (s) => s.view);
+/** A clock that re-renders every `ms` so relative ages stay honest. Live mode only. */
+function useNow(ms: number, enabled: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!enabled) return undefined;
+    setNow(Date.now());
+    const h = window.setInterval(() => setNow(Date.now()), ms);
+    return () => window.clearInterval(h);
+  }, [ms, enabled]);
+  return now;
+}
+
+export default function Command(): ReactElement {
+  const viewRaw = useStore(controller.store, (s) => s.view);
   const mode = useStore(controller.store, (s) => s.mode);
-  const auth = useStore(authStore, (s) => s.status);
-  const [sel, setSel] = useState<string | null>(null);
-  const sim = mode === 'simulation';
+  const epoch = useStore(controller.store, (s) => s.epoch);
+  const sel = useStore(selectionStore, (s) => s);
+  const origin = useStore(configStore, (s) => s.origin);
+  const [query, setQuery] = useState<TableQuery>(DEFAULT_QUERY);
   const live = mode === 'live';
-  const workers = view?.workers ?? [];
-  const pick = workers.find((w) => w.id === sel) ?? null;
+  const view = viewRaw ?? emptyView(mode, epoch);
+  const now = useNow(5000, live);
+
+  // A new gateway (mode switch or retry) starts with a clean selection.
+  useEffect(() => { selectWorker(epoch, null); }, [epoch]);
+
+  const metrics = deriveMetrics(view);
+  const stale = isStale(view);
+  const picked = resolveSelection(sel, epoch, view.workers);
+  const pick = (id: string) => selectWorker(epoch, nextSelection(picked?.id ?? null, id));
+  const pagePort = typeof window === 'undefined' ? '' : window.location.port;
 
   return (
-    <Shell title="Command Center" sub={sim ? 'Demonstration · deterministic model' : 'Connection and swarm overview'}>
-      <div className="page">
-        <p className="lbl">Phase 02B foundation view. The full Command Center is scheduled for Phase 02C. <Provenance kind={sim ? 'sim' : 'conf'}>{sim ? 'Simulated' : 'Live'}</Provenance></p>
-        {live && (view?.connection === 'connecting' || view?.connection === 'idle') && <Loading label="Contacting coordinator" />}
-        {live && view?.connection === 'offline' && <ErrorState title="Coordinator unreachable" detail={view.note ?? 'No response from the configured coordinator.'} onRetry={() => controller.setMode('live')} />}
-        {live && view?.connection === 'reconnecting' && <p className="st-warning fb-row"><Glyph state="warning" size={14} /> Reconnecting to the live feed…</p>}
-        {live && auth === 'required' && <p className="fb-row"><Glyph state="warning" size={14} /> Organizer PIN required for operator actions. <Link to="/settings">Open settings</Link></p>}
-        {sim && <SimControls />}
-        <section className="dc" aria-label="Swarm topology">
-          <h4><span>Swarm topology</span><span>{workers.length} worker{workers.length === 1 ? '' : 's'}</span></h4>
-          {workers.length === 0
-            ? <EmptyState title={live ? 'No workers connected' : 'No simulated workers'}>{live ? 'Workers appear here when browsers join the coordinator.' : ''}</EmptyState>
-            : <Topology workers={workers} selected={sel} onSelect={setSel} />}
-          {pick && <dl className="kv"><dt>Worker</dt><dd>{pick.label}</dd><dt>State</dt><dd><Glyph state={pick.state} size={14} /> {pick.rawStatus}</dd><dt>Backend</dt><dd>{pick.backend}</dd><dt>Chunk</dt><dd>{pick.chunk ?? '—'}</dd></dl>}
+    <Shell title="Command Center" sub={!live ? 'Demonstration · deterministic model' : 'Live cluster intelligence'}>
+      <div className="cc-status">
+        <Provenance kind={live ? 'conf' : 'sim'}>{live ? 'Live coordinator data' : 'Simulated'}</Provenance>
+        {live && view.lastUpdateAt !== null && <span className="lbl">Updated {formatClock(view.lastUpdateAt)} ({formatAge(view.lastUpdateAt, now)})</span>}
+        {view.note && live && <span className="lbl st-warning">{view.note}</span>}
+      </div>
+      {live && !view.hasData && (view.connection === 'connecting' || view.connection === 'idle') && <div className="cc-banner"><Loading label="Contacting coordinator" /></div>}
+      {live && !view.hasData && (view.connection === 'offline' || view.connection === 'closed') && (
+        <div className="cc-banner"><ErrorState title="Coordinator unreachable" detail={view.note ?? 'No response from the configured coordinator. Start it, or check the coordinator address in Settings. Nothing is simulated while in Live mode.'} onRetry={() => controller.setMode('live')} /></div>
+      )}
+      {stale && (
+        <p className="cc-banner fb-row st-warning" role="status"><Glyph state="warning" size={14} /> {view.connection === 'reconnecting' ? 'Reconnecting to the live feed.' : 'Live feed lost.'} Showing the last data received at {formatClock(view.lastUpdateAt)}; values may be out of date.</p>
+      )}
+      <div className="dgrid cc-grid">
+        {!live && <section className="dc w12" aria-label="Demonstration controls"><h4><span>Demonstration timeline</span><Provenance kind="sim">simulated</Provenance></h4><SimControls /></section>}
+        <section className="dc w12" aria-label="Cluster overview">
+          <h4><span>Cluster overview{view.clusterName ? ` · ${view.clusterName}` : ''}</span><span>{live ? (view.modelId ? `model ${view.modelId}` : 'no model configured') : 'simulated'}</span></h4>
+          <Overview metrics={metrics} />
         </section>
-        {live && view?.joinUrl && (
-          <section className="dc" aria-label="Worker join">
-            <h4><span>Worker join</span><Provenance kind="conf">from coordinator</Provenance></h4>
-            <dl className="kv"><dt>Join URL</dt><dd>{view.joinUrl}</dd></dl>
-            {isLoopback(view.joinUrl) && <p className="st-warning fb-row"><Glyph state="warning" size={14} /> This address is a loopback address; phones and other computers cannot reach it. Start the coordinator on a LAN address.</p>}
-            <img src={api.qrUrl()} alt="QR code for joining the swarm" width={160} height={160} style={{ background: '#fff' }} />
-          </section>
-        )}
+        <section className="dc w8" aria-label="Swarm topology">
+          <h4><span>Swarm topology</span><span>{view.workers.length} worker{view.workers.length === 1 ? '' : 's'}</span></h4>
+          {view.workers.length === 0
+            ? <EmptyState title={live ? (view.hasData ? 'No workers registered' : 'No workers connected') : 'No simulated workers'}>{live ? (view.hasData ? 'Workers appear here when browsers join the coordinator.' : 'No data from the coordinator yet. The topology fills in as soon as it responds.') : undefined}</EmptyState>
+            : <Topology workers={view.workers} selected={picked?.id ?? null} onSelect={pick} stale={stale} />}
+          <p className="note">Node colour and shape show worker state. Lines show registration with the coordinator only; they do not indicate task transfer or network traffic.</p>
+        </section>
+        <section className="dc w4" aria-label="Worker inspector">
+          <h4><span>Worker inspector</span><span>{picked ? picked.label : 'none'}</span></h4>
+          <Inspector worker={picked} mode={mode} now={now} heartbeatTimeoutS={view.config?.heartbeatTimeoutS ?? null} onClose={() => selectWorker(epoch, null)} />
+        </section>
+        <section className="dc w12" aria-label="Workers">
+          <h4><span>Worker monitor</span><span>{view.registeredWorkers ?? '—'} registered</span></h4>
+          <WorkerTable workers={view.workers} mode={mode} query={query} onQuery={setQuery} selectedId={picked?.id ?? null} onSelect={pick} now={now} />
+        </section>
+        <section className="dc w12" aria-label="Workload overview">
+          <h4><span>Workload overview</span><span>read-only</span></h4>
+          {view.hasData ? <Workload jobs={view.jobs} mode={mode} /> : <EmptyState title="No workload data yet" />}
+        </section>
+        <section className="dc w12" aria-label="Session charts">
+          <h4><span>Performance</span><Provenance kind={live ? 'prop' : 'sim'}>{live ? 'session-derived' : 'simulated'}</Provenance></h4>
+          <SessionCharts series={view.series} mode={mode} />
+        </section>
+        <section className="dc w7" aria-label="Live event stream">
+          <h4><span>Event stream</span><Provenance kind={live ? 'prop' : 'sim'}>{live ? 'session history' : 'simulated'}</Provenance></h4>
+          <EventStream events={view.events} mode={mode} hasData={view.hasData} />
+        </section>
+        <section className="dc w5" aria-label="Device onboarding">
+          <h4><span>Device onboarding</span><span>worker join</span></h4>
+          <Onboarding view={view} qrSrc={api.qrUrl()} pagePort={pagePort} viaProxy={origin === ''} />
+        </section>
       </div>
     </Shell>
   );

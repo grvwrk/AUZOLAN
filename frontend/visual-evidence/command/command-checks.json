@@ -1,0 +1,326 @@
+{
+ "console": [
+  {
+   "path": "/command",
+   "w": 360,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 360,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 768,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1440,
+   "live": false,
+   "demo": true,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  },
+  {
+   "path": "/command",
+   "w": 1024,
+   "live": false,
+   "demo": false,
+   "type": "error",
+   "text": "WebSocket connection to 'ws://127.0.0.1:4173/ws/dashboard' failed: Error during WebSocket handshake: Unexpected response code: 502"
+  }
+ ],
+ "overflow": [],
+ "checks": [
+  {
+   "name": "overview shows registered and connected separately",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "five topology nodes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "inspector empty initially",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "topology click fills inspector",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "table row reflects topology selection",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "table click moves topology selection",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arrow key moves focus between nodes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Enter selects focused node",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "search filters table",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "status filter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sort sets aria-sort",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "workload progress shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "join URL and QR from coordinator",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "event stream has coordinator events",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "event filter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "live push updates connected count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "charts appear after 2 samples",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "interruption keeps data and shows stale banner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "demo has 10 workers and no live data",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "selection cleared on mode switch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "demo onboarding not simulated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "back to live: fresh state, no demo bar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "offline shows unreachable error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "offline shows em dashes not zeros",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "offline has no demo bar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "loopback join URL is flagged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "failed QR load degrades to message",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

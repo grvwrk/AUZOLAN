@@ -11,6 +11,7 @@ function mk(v, neg) {
     toBe: (e) => chk(Object.is(v, e), `${str(v)} to be ${str(e)}`),
     toEqual: (e) => { let ok = true; try { assert.deepStrictEqual(v, e); } catch { ok = false; } chk(ok, `${str(v)} to equal ${str(e)}`); },
     toContain: (e) => chk(typeof v === 'string' ? v.includes(e) : Array.isArray(v) && v.includes(e), `${typeof v === 'string' ? v.slice(0, 200) : str(v)} to contain ${str(e)}`),
+    toBeGreaterThan: (e) => chk(v > e, `${str(v)} to be > ${str(e)}`),
     toBeUndefined: () => chk(v === undefined, `${str(v)} to be undefined`),
     toMatch: (re) => chk(re.test(v), `${String(v).slice(0, 200)} to match ${re}`),
     toThrow: () => { let t = false; try { v(); } catch { t = true; } chk(t, 'function to throw'); },
