@@ -49,6 +49,8 @@ export interface WorkerInfo {
   chunks_completed: number;
   chunks_failed: number;
   avg_items_per_sec: number;
+  /** Adaptive chunk size the coordinator would currently assign (models.py WorkerInfo.recommended_chunk_size). */
+  recommended_chunk_size: number | null;
   reconnect_count: number;
   last_seen_at: string;
 }

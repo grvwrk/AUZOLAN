@@ -19,3 +19,16 @@ Performed 2026-12-19 at the end of Phase 02B, on the working copy extracted from
 * Hashes verify content only, not timestamps or permissions.
 * The `PROTECTED_BASELINE.sha256` file itself is inside `frontend/` and could not detect its own alteration; its SHA-256 prefix at verification time was `3c41b3fb7db36269`.
 * No Git history was available for an independent diff.
+
+## Phase 02C verification
+Baseline: the merged archive `AUZOLAN-Phase02C-Input.zip` (commit d3061d1, PR #3). The folder is not a git repository, so verification uses SHA-256, not `git status`.
+
+| Step | Result |
+|---|---|
+| Hashes of the 71 files outside `frontend/` taken from the input archive before any change | recorded |
+| Same 71 hashes compared with `docs/PROTECTED_BASELINE.sha256` (02A baseline) | identical |
+| Re-check after implementation (before packaging): `sha256sum -c` | 71 OK, 0 failed |
+| File set outside `frontend/` vs the archive listing | identical; nothing added, removed or renamed |
+| Protected areas (`backend/`, `worker/`, `src/auzolan/`, `Auzolan-Phase-01/`, root `pyproject.toml`, `uv.lock`, `README.md`, `.gitignore`, `.python-version`) | unchanged |
+
+Backend source was only read. No commits, pushes or merges were made. Only `frontend/` was changed; the delivered zip contains only `frontend/`. Final re-check result at packaging time is stated in the delivery summary.

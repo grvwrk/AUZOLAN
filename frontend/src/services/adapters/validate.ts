@@ -62,6 +62,7 @@ function parseWorker(v: unknown): WorkerInfo | null {
     chunks_completed: num(v.chunks_completed),
     chunks_failed: num(v.chunks_failed),
     avg_items_per_sec: num(v.avg_items_per_sec),
+    recommended_chunk_size: numOrNull(v.recommended_chunk_size),
     reconnect_count: num(v.reconnect_count),
     last_seen_at: str(v.last_seen_at),
   };

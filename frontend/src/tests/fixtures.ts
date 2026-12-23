@@ -26,3 +26,16 @@ export class FakeSocket implements SocketLike {
   drop() { this.readyState = 3; this.onclose?.({}); }
 }
 export const resetSockets = () => { FakeSocket.all = []; };
+
+export const job = (id: string, extra: Record<string, unknown> = {}) => ({
+  job_id: id, name: `Job ${id}`, mode: 'batch', status: 'running', stream_closed: false, total_items: 100, completed_items: 40, failed_attempts: 0,
+  timed_out_attempts: 0, requeued_chunks: 0, accuracy: null, elapsed_seconds: 10, throughput_items_per_sec: 4, estimated_cloud_cost_usd: 0,
+  pending_items: 50, retry_chunks: 0, in_flight_chunks: 1, ...extra,
+});
+export const event = (kind: string, message: string, ts: string, meta: Record<string, unknown> = {}) => ({ ts, kind, message, meta });
+/** Snapshot with explicit workers/jobs/events/stats overrides (raw backend JSON shape). */
+export const fullSnapshot = (o: { workers?: unknown[]; jobs?: unknown[]; events?: unknown[]; total?: number; model?: unknown } = {}) => {
+  const base = snapshot(o.workers ?? [worker('w1', 'ready'), worker('w2', 'inferring', { active_chunk_id: 'c001', avg_items_per_sec: 2.5 })]);
+  return { ...base, cluster: { ...base.cluster, model: o.model ?? null }, jobs: o.jobs ?? [], events: o.events ?? [],
+    stats: { ...base.stats, total_workers_seen: o.total ?? (o.workers ?? [1, 2]).length } };
+};
